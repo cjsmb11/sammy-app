@@ -1287,10 +1287,33 @@ function drawSheet(){
   h+=`<div class="acts2">${isEdit?`<button class="btn danger sm" data-act="del">Verwijderen</button>`:''}<button class="btn o sm" data-act="cancel">Annuleren</button><button class="btn ${s.kind==='feed'?'f':'p'}" data-act="save">${s.kind==='import'?'Importeren':'Opslaan'}</button></div>`;
   sbody.innerHTML=h;
 }
+// Hele dagen vervangen: {"2026-12-22":{w:"07:13",d:["10:23-11:13"],b:"20:09",f:["08:45/180"]}}
+// Bestaande ml en nachtflessen die niet in de nieuwe lijst staan blijven bewaard.
+function replaceDays(D){
+  const old=EV.slice(),nw=[],keep=new Set(),keys=Object.keys(D).sort();
+  const at=(k,t)=>{const v=fromIn(k+'T'+t);if(!/^\d{4}-\d\d-\d\d$/.test(k)||!/^\d\d:\d\d$/.test(t)||!v)throw new Error('tijd');return v};
+  for(const k of keys){const x=D[k],w=at(k,x.w),nk=addDays(k,1);
+    nw.push({id:'i'+k+'w',t:'wake',s:w});
+    (x.d||[]).forEach((r,i)=>{const [a,b]=r.split('-');nw.push({id:'i'+k+'d'+i,t:'sleep',s:at(k,a),e:at(k,b)})});
+    const have=old.filter(e=>e._day===k&&e.t==='feed'),used=new Set();
+    (x.f||[]).forEach((r,i)=>{const [t,ml]=r.split('/'),s=at(k,t);
+      const m=have.filter(e=>!used.has(e.id)&&Math.abs(e.s-s)<=20*MIN).sort((a,b)=>Math.abs(a.s-s)-Math.abs(b.s-s))[0];if(m)used.add(m.id);
+      nw.push({id:'i'+k+'f'+i,t:'feed',s,k:m?.k||'fles',ml:+ml||m?.ml||null,mn:m?.mn||null,n:m?.n||''})});
+    have.forEach(e=>{if(!used.has(e.id)&&e.s<w)keep.add(e.id)});
+    if(x.b){const s=at(k,x.b),prev=old.find(e=>e._day===k&&e.t==='sleep'&&e.s>=dayStart(k)+18*H),wk=D[nk]?at(nk,D[nk].w):(old.find(e=>e.t==='wake'&&e._day===nk)?.s??prev?.e);
+      if(wk>s)nw.push({id:'i'+k+'b',t:'sleep',s,e:wk});else if(prev)keep.add(prev.id)}
+  }
+  const ids=new Set(nw.map(e=>e.id));let weg=0;
+  for(const e of old)if(D[e._day]&&!keep.has(e.id)&&!ids.has(e.id)){const v={t:e.t,s:e.s,e:e.e??null,d:1,u:Date.now()};setLocal(e._day,e.id,v);writeRemote(e._day,e.id,v);weg++}
+  nw.forEach(putEvQuiet);saveLocal();rebuild();render();
+  return {n:nw.length,weg};
+}
 function saveSheet(){
   readSheet();const s=sheetState;if(!s)return;
   if(s.kind==='import'){
-    try{const j=JSON.parse(s.json);let n=0;for(const e of (j.events||[])){if(!e||!T.has(e.t)||typeof e.s!=='number')continue;putEvQuiet({...e,id:String(e.id||uid()).replace(/[^\w.~:@+-]/g,'')});n++}
+    try{const j=JSON.parse(s.json);let n=0;
+      if(j.dagen&&typeof j.dagen==='object'){const x=replaceDays(j.dagen);closeSheet();toast(x.n+' notities gezet, '+x.weg+' oude vervangen');return}
+      for(const e of (j.events||[])){if(!e||!T.has(e.t)||typeof e.s!=='number')continue;putEvQuiet({...e,id:String(e.id||uid()).replace(/[^\w.~:@+-]/g,'')});n++}
       if(j.cfg&&typeof j.cfg==='object'){cfg={name:String(j.cfg.name||cfg.name),birth:/^\d{4}-\d\d-\d\d$/.test(j.cfg.birth)?j.cfg.birth:cfg.birth,growth:Array.isArray(j.cfg.growth)?j.cfg.growth:cfg.growth};saveCfg()}
       saveLocal();rebuild();render();closeSheet();toast(n+' notities geïmporteerd')}catch(e){toast('Dit is geen geldige export')}
     return;
