@@ -225,6 +225,7 @@ nav.tabs a[aria-current=page]{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 /* inzichten */
+.tip{margin:20px 0 -8px;text-align:center;color:var(--mute);font-weight:600;font-size:15px}.tip b{color:var(--ink)}
 .pln{counter-reset:p;list-style:none;margin:0;padding:0}
 .pln li{counter-increment:p;position:relative;padding:12px 0 12px 40px;border-top:1px solid var(--line)}
 .pln li:first-child{border-top:0}
@@ -461,14 +462,15 @@ function dayInfo(k){
   if(wake==null){const ns=EV.find(e=>e.t==='sleep'&&isNight(e)&&e.e&&e.e>=s0+3.5*H&&e.e<=s0+11*H);if(ns)wake=ns.e}
   const bedEv=EV.find(e=>e.t==='sleep'&&isNight(e)&&e.s>=s0+15*H&&e.s<s1);
   const napsA=wake!=null?naps.filter(n=>n.s>=wake-15*MIN):naps;
-  const ww=[];let prev=wake;
-  napsA.forEach((n,i)=>{if(prev!=null&&n.s>prev&&n.s-prev<7*H)ww.push({i,ms:n.s-prev,nap:n.e?n.e-n.s:null});prev=n.e??null});
-  const bedWW=(bedEv&&prev!=null&&bedEv.s>prev&&bedEv.s-prev<8*H)?bedEv.s-prev:null;
+  const ww=[],gaps=[],mx=(guide().ww[1]+2)*MIN;let prev=wake;
+  napsA.forEach((n,i)=>{if(prev!=null&&n.s-prev>mx)gaps.push([prev,n.s]);if(prev!=null&&n.s>prev&&n.s-prev<=mx)ww.push({i,ms:n.s-prev,nap:n.e?n.e-n.s:null});prev=n.e??null});
+  if(bedEv&&prev!=null&&bedEv.s-prev>mx)gaps.push([prev,bedEv.s]);
+  const bedWW=(bedEv&&prev!=null&&bedEv.s>prev&&bedEv.s-prev<=mx)?bedEv.s-prev:null;
   const feeds=EV.filter(e=>e.t==='feed'&&e.s>=s0&&e.s<s1);
   const ml=feeds.reduce((a,f)=>a+(f.k==='fles'||!f.k?(+f.ml||0):0),0);
   const nightPrev=EV.filter(e=>e.t==='sleep'&&isNight(e)&&e.e&&e.e>s0&&e.e<=s0+12*H);
   const nightLen=nightPrev.reduce((a,e)=>a+(e.e-e.s),0);
-  return {k,s0,s1,total,day:dayS,night:total-dayS,napList:napsA,wake,bed:bedEv?.s??null,ww,bedWW,feeds,ml,nightLen,
+  return {k,s0,s1,total,day:dayS,night:total-dayS,napList:napsA,wake,bed:bedEv?.s??null,ww,gaps,bedWW,feeds,ml,nightLen,
     has:sl.length+feeds.length+wakes.length>0,complete:sl.length>0&&(wake!=null||sl.some(isNight))&&bedEv!=null};
 }
 
@@ -486,7 +488,7 @@ function model(){
   const bk={};pairs.forEach(p=>{const b=Math.floor(p.ms/(15*MIN));(bk[b]??=[]).push(p.nap)});
   let sweet=null;for(const b in bk){if(bk[b].length>=3){const a=avg(bk[b]);if(!sweet||a>sweet.avg)sweet={from:+b*15,to:+b*15+15,avg:a,n:bk[b].length}}}
   const lo=(g.ww[0]-45)*MIN,hi=(g.ww[1]+30)*MIN;
-  const gw=i=>{const n=Math.max(expNaps,1),t=Math.min(i,n)/n;return (g.ww[0]+(g.ww[1]-g.ww[0])*(0.15+0.85*t))*MIN};
+  const gw=i=>{const n=Math.max(expNaps,1),t=Math.min(i,n)/n;return (g.ww[0]+(g.ww[1]-g.ww[0])*(0.15+0.6*t))*MIN};
   const ww=i=>{
     const isBed=i>=expNaps,arr=isBed?bedW:(byIdx[i]||[]),n=arr.length,base=gw(i);
     if(n<3)return {v:base,g:base,p:null,n};
@@ -531,15 +533,30 @@ function sleepAdvice(){
   const lastWake=Math.max(lastSleep?.e||0,lastWakeEv?.s||0);
   if(!lastWake||now-lastWake>14*H)return {state:'unknown'};
   const naps=di.napList.filter(n=>n.e&&n.e<=now).length;
-  const adj=adjustFor(M,naps,lastSleep&&lastSleep.e===lastWake?lastSleep:null);
-  let isBed=naps>=M.expNaps,r=M.ww(isBed?M.expNaps:naps),at=lastWake+r.v*adj.f;
+  let adj=adjustFor(M,naps,lastSleep&&lastSleep.e===lastWake?lastSleep:null);
+  const debt=dayDebt(M,di,naps);if(debt&&debt.f<adj.f)adj=debt;
+  let isBed=naps>=M.expNaps,r=M.ww(isBed?M.expNaps:naps),at=lastWake+r.v*adj.f,extra=false,early=false;
   if(!isBed&&mod(at)>=18*60+15&&dk(at)===today){isBed=true;r=M.ww(M.expNaps);at=lastWake+r.v*adj.f}
-  if(isBed&&M.bedClock!=null&&M.learnDays>=4){const pref=dayStart(dk(lastWake))+M.bedClock*MIN;if(Math.abs(pref-at)<75*MIN)at=at*.6+pref*.4}
-  if(isBed&&adj.f<1)at=Math.min(at,lastWake+r.v*adj.f);
+  // de gewone bedtijd telt alleen mee op een gewone dag
+  if(isBed&&adj.f>=1&&M.bedClock!=null&&M.learnDays>=4){const pref=dayStart(dk(lastWake))+M.bedClock*MIN;if(Math.abs(pref-at)<75*MIN)at=at*.6+pref*.4}
   const base=at;
   const an=analogFor(M,di,naps,isBed,lastWake);
   if(an){const cur=at-lastWake;at=lastWake+clamp(cur*(1-an.w)+an.v*an.w,Math.min(cur,M.lo),Math.max(cur,M.hi))}
-  return {state:'awake',since:lastWake,at,base,an,isBed,idx:naps,r,adj,expNaps:M.expNaps};
+  // nooit veel langer dan zijn eigen gewone wakkertijd, en na weinig slaap altijd korter
+  at=Math.min(at,lastWake+r.v*(adj.f<1?adj.f:Math.max(1.08,adj.f)));
+  // niet voor 18:00 naar bed: past 18:00 binnen zijn gewone wakkertijd dan wordt het 18:00, anders eerst nog een kort dutje
+  const fl=dayStart(today)+18*H;
+  if(isBed&&dk(lastWake)===today&&at<fl){if(fl-lastWake<=r.v){at=fl;early=true}else{isBed=false;extra=true;r=M.ww(Math.max(0,M.expNaps-1))}}
+  return {state:'awake',since:lastWake,at,base,an,isBed,debt,extra,early,idx:naps,r,adj,expNaps:M.expNaps};
+}
+// Hoeveel slaap mist hij vandaag tot nu toe, vergeleken met wat hij normaal na evenveel dutjes heeft gehad?
+function dayDebt(M,di,k){
+  if(!k)return null;
+  const sum=d=>d.napList.slice(0,k).reduce((a,n)=>a+(n.e?n.e-n.s:0),0),h=M.hist.filter(d=>d.napList.length>=k);
+  if(h.length<3)return null;
+  const typ=median(h.map(sum)),act=sum(di),ns=M.nightLen&&di.nightLen>3*H?Math.max(0,M.nightLen-di.nightLen-30*MIN):0,miss=typ-act+ns*.5;
+  if(miss<30*MIN)return null;
+  return {f:1-.25*clamp((miss-20*MIN)/(100*MIN),0,1),miss,act,typ,day:1,why:`Vandaag ${dur(act)} overdag geslapen, normaal rond deze tijd ±${dur(typ)}`+(ns>0?'. De nacht was ook korter':'')};
 }
 // Vergelijkbare dagen: zoek eerdere dagen die tot nu toe net zo verliepen, en kijk hoe die verder gingen
 function analogFor(M,di,k,isBed,lastWake){
@@ -758,7 +775,7 @@ function viewHome(){
   if(homeDay)return viewHomePast(homeDay,A,!!homeNight);
   if(homeNight===true&&!autoNight)return viewHomePast(today,A,true);
   const night=autoNight&&homeNight!==false;
-  let ctr,sts,btns,links='';
+  let ctr,sts,btns,links='',tip='';
   const fst=F.lastAny?`<div class="st"><b data-since="${F.lastAny.s}" data-fmt="hm">${now-F.lastAny.s<MIN?'net':hm(now-F.lastAny.s)}</b><span>sinds fles${F.lastAny.ml&&F.lastAny.k!=='borst'&&F.lastAny.k!=='vast'?' · '+F.lastAny.ml+' ml':''}</span></div>`:`<div class="st"><b>–</b><span>nog geen fles</span></div>`;
   if(A.state==='sleep'){const ev=A.ev;
     ctr=`<div class="hk">${A.night?'Nachtslaap':'Slaapt al'}</div><div class="hv sl" data-since="${ev.s}" data-fmt="big">${big(now-ev.s)}</div><div class="hs">sinds ${clock(ev.s)}</div>`;
@@ -770,6 +787,7 @@ function viewHome(){
     ctr=`<div class="hk">${over?(A.isBed?'Bedtijd':'Tijd voor een dutje'):(A.isBed?'Naar bed over':'Volgend dutje over')}</div><div class="hv">${over?'Nu':'<span data-until="'+A.at+'" data-fmt="big">'+big(left)+'</span>'}</div><div class="hs">rond ${clock(A.at)}</div>`;
     sts=`<div class="st"><b data-since="${A.since}" data-fmt="hm">${hm(now-A.since)}</b><span>wakker</span></div>${fst}`;
     btns=`<button class="bb p" data-act="start">${A.isBed?'Naar bed':'Start dutje'}</button><button class="bb s" data-act="feed">+ Fles</button>`;
+    if(A.debt)tip=`<p class="tip">Vandaag <b>${dur(A.debt.typ-A.debt.act)} minder</b> dagslaap dan normaal, dus ${A.extra?'eerst nog een kort dutje van max. 30 min':A.isBed?'eerder naar bed':'eerder een dutje'}.</p>`;
     links=`<button data-act="add">Toevoegen</button><button data-act="why">Waarom dit advies?</button>`;
   }else{
     ctr=`<div class="hk">Goedemorgen</div><div class="hv xs">Hoe laat werd ${esc(cfg.name)} wakker?</div>`;
@@ -780,7 +798,7 @@ function viewHome(){
   let R=night?nightRange(A):null;
   if(!R){const r=dayRangeCore(today,A);R=A.state==='unknown'?[dayStart(today)+7*H,dayStart(today)+19.25*H]:r}
   const ring=ringDay(R,A,night&&!!nightRange(A),ctr,today);
-  return `${navRow(today,night&&!!nightRange(A))}<section class="hero">${ring}${sts?`<div class="sts">${sts}</div>`:''}</section><div class="mb t">${btns}<button class="tkb" data-act="talk" aria-label="Inspreken">${MIC}</button></div><div class="links">${links}</div>`;
+  return `${navRow(today,night&&!!nightRange(A))}<section class="hero">${ring}${sts?`<div class="sts">${sts}</div>`:''}</section>${tip}<div class="mb t">${btns}<button class="tkb" data-act="talk" aria-label="Inspreken">${MIC}</button></div><div class="links">${links}</div>`;
 }
 function viewDayDetail(k){
   const today=dk(Date.now()),isToday=k===today;
@@ -834,7 +852,7 @@ function viewStats(){
   const dl=(v,p,f)=>v==null||p==null?'':f(Math.abs(v-p)).replace(/[^1-9]/g,'')===''?'<em class="dl">gelijk aan periode ervoor</em>':`<em class="dl">${v>=p?'↑':'↓'} ${f(Math.abs(v-p))} t.o.v. ervoor</em>`;
   const kpi=(v,l,c='',d='')=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span>${d}</div>`;
   const aNp=cpl.length?avg(cpl.map(d=>d.napList.length)):null;
-  let h=`<h2>Inzichten</h2>${analysisCard()}${seg}
+  let h=`<h2>Inzichten</h2>${todayCard(M)}${analysisCard()}${seg}
   <div class="kpis k4" style="margin-top:12px">
    ${kpi(aT?hm(aT):'–','slaap per 24 uur','hl',dl(aT,pT,hm))}${kpi(aD!=null?hm(aD):'–','dagslaap','hl',dl(aD,pD,hm))}
    ${kpi(aF?aF.toFixed(1).replace('.',','):'–','voedingen per dag','hf',dl(aF,pF,v=>v.toFixed(1).replace('.',',')))}${kpi(aNp!=null?aNp.toFixed(1).replace('.',','):'–','dutjes per dag','',dl(aNp,pN,v=>v.toFixed(1).replace('.',',')))}
@@ -927,14 +945,25 @@ function saveAnalysis(j){
   if(db)db.doc('analysis/latest').set(analysis).then(()=>toast('Analyse online opgeslagen'),()=>toast('Analyse opslaan mislukt'));else toast('Analyse alleen op dit apparaat bewaard');
   render();
 }
+function todayCard(M){
+  const d=dayInfo(dk(Date.now()));if(!d.has||d.wake==null)return '';
+  const A=sleepAdvice(),k=d.napList.filter(n=>n.e).length,x=dayDebt(M,d,k),nF=d.feeds.filter(f=>f.k!=='vast').length,L=[];
+  if(k)L.push(['Dagslaap',`<b>${dur(d.day)}</b> in ${k} ${k===1?'dutje':'dutjes'}${x?`, ${dur(x.typ-x.act)} minder dan normaal`:', normaal voor dit moment'}`]);
+  if(d.nightLen)L.push(['Afgelopen nacht',`<b>${dur(d.nightLen)}</b>${M.nightLen?', normaal ±'+dur(M.nightLen):''}`]);
+  if(nF)L.push(['Voedingen',`<b>${nF}×</b>, laatste om ${clock(d.feeds[d.feeds.length-1].s)}`]);
+  if(A.state==='awake')L.push([A.isBed?'Naar bed':A.extra?'Extra dutje':'Volgend dutje',`rond <b>${clock(A.at)}</b>, dan is hij ${dur(A.at-A.since)} wakker`]);
+  return `<h2 style="margin-top:8px">Vandaag</h2><div class="card"><table class="gr"><tbody>${L.map(l=>`<tr><th>${l[0]}</th><td>${l[1]}</td></tr>`).join('')}</tbody></table></div><h2>Analyse</h2>`;
+}
 let adOpen=false;
 function allDays(ds){
   const row=(l,v)=>v?`<p><span>${l}</span><em style="font-style:normal">${v.split(', ').map(x=>`<i>${x}</i>`).join(', ')}</em></p>`:'';
   const td=dayInfo(dk(Date.now())),L=(td.has?[...ds,td]:ds).slice().reverse();
+  const gp=ds.filter(d=>d.gaps.length);
   return `<h2>Alle dagen bij elkaar</h2><div class="card">${adOpen?L.map(d=>`<div class="ad"><h3>${esc(dayLabel(d.k))}<span>${d.wake?clock(d.wake):'?'} – ${d.bed?clock(d.bed):d===td?'':'?'}</span></h3>
     ${row('Dutjes',d.napList.map(n=>clock(n.s)+'–'+(n.e?clock(n.e):'nu')).join(', '))}
     ${row('Voeding',d.feeds.map(f=>clock(f.s)+(f.ml?' ('+f.ml+')':f.k==='vast'?' (hapje)':'')).join(', '))}
     ${row('Slaap',(d.day?hm(d.day)+' overdag':'')+(d.nightLen?(d.day?', ':'')+hm(d.nightLen)+' nacht ervoor':''))}</div>`).join(''):`<p class="note" style="margin:0 0 12px">Per dag alle tijden: wakker, dutjes, voedingen en bed.</p>`}
+   ${gp.length?`<p class="note" style="margin:12px 0">Mist hier een dutje? Volgens het logboek was ${esc(cfg.name)} langer dan ${dur(guide().ww[1]*MIN)} wakker op ${gp.map(d=>`${shortDay(d.k)} (${d.gaps.map(g=>clock(g[0])+'–'+clock(g[1])).join(', ')})`).join(', ')}. Het advies leert niet van deze stukken.</p>`:''}
    <button class="btn o sm" data-act="ad">${adOpen?'Inklappen':'Toon alle '+L.length+' dagen'}</button></div>`;
 }
 function dataSummary(){
@@ -1309,7 +1338,7 @@ function drawSheet(){
       <table class="gr"><tbody>
       <tr><th>Wakker sinds</th><td>${clock(A.since)}</td></tr>
       <tr><th>Geadviseerde wakkertijd</th><td><b>${dur(A.at-A.since)}</b>${Math.abs(A.at-A.since-A.r.v)>=3*MIN?' (normaal '+dur(A.r.v)+')':''}</td></tr>
-      ${A.adj&&A.adj.why?`<tr><th>Bijgestuurd</th><td>${esc(A.adj.why)}. ${A.adj.f<1?'Na weinig slaap is hij eerder moe, dus de wakkertijd is '+Math.round((1-A.adj.f)*100)+'% korter.':'Na een lang dutje mag hij iets langer op.'}</td></tr>`:''}
+      ${A.adj&&A.adj.why?`<tr><th>Bijgestuurd</th><td>${esc(A.adj.why)}. ${A.adj.f<1?'Na weinig slaap is hij eerder moe, dus de wakkertijd is '+Math.round((1-A.adj.f)*100)+'% korter.'+(A.early?' Dat zou voor 18:00 uitkomen; 18:00 past nog binnen zijn gewone wakkertijd.':''):'Na een lang dutje mag hij iets langer op.'}</td></tr>`:''}
       <tr><th>Vergelijkbare dagen</th><td>${A.an?A.an.days.map(o=>{const d=new Date(dayStart(o.k));return DS[d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()]}).join(', ')+' verliepen tot nu toe net zo. '+(A.isBed?'Daarna ging hij na ±'+dur(A.an.v)+' wakker naar bed':'Daarna was de volgende wakkertijd ±'+dur(A.an.v))+'. Dat telt voor '+Math.round(A.an.w*100)+'% mee'+(Math.abs(A.at-A.base)>=3*MIN?' ('+(A.at<A.base?'':'+')+Math.round((A.at-A.base)/MIN)+' min)':'')+'.':'Geen dagen gevonden die tot nu toe genoeg op vandaag lijken.'}</td></tr>
       <tr><th>Effect kort dutje</th><td>${M.slopeN>=3?'Geleerd uit '+M.slopeN+' korte dutjes van '+esc(cfg.name):'Standaard, de app leert dit van '+esc(poss(cfg.name))+' korte dutjes'}</td></tr>
       <tr><th>Richtlijn ${esc(g.name)}</th><td>${dur(A.r.g)} voor ${A.isBed?'bedtijd':'dutje '+(A.idx+1)} (bereik ${dur(g.ww[0]*MIN)}–${dur(g.ww[1]*MIN)})</td></tr>
