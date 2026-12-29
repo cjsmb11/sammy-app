@@ -635,7 +635,7 @@ function dayBlock(k){
   return `<div class="chips">
     <div class="chip"><b>${dur(di.total)}</b><span>slaap totaal</span></div>
     <div class="chip"><b>${di.napList.length}× · ${dur(di.day)}</b><span>dutjes</span></div>
-    <div class="chip"><b>${di.ml} ml</b><span>melk uit fles</span></div>
+    <div class="chip"><b>${di.feeds.filter(f=>f.k==='fles'||!f.k).length}×</b><span>fles${di.ml?' · '+di.ml+' ml':''}</span></div>
     <div class="chip"><b>${fl}×</b><span>voedingen</span></div>
   </div>
   <div class="list">${evs.length?evs.map(evRow).join(''):'<p class="empty">Nog niets genoteerd op deze dag.</p>'}</div>`;
@@ -774,10 +774,10 @@ function viewHistory(){
   const wk=list.map(x=>x[2].wake).filter(Boolean).map(mod),bd=list.map(x=>x[2].bed).filter(Boolean).map(mod);
   const m0=wk.length?Math.floor((Math.min(...wk)-15)/60)*60:6*60,m1=bd.length?Math.ceil((Math.max(...bd)+15)/60)*60:20*60;
   const win=[clamp(m0,3*60,10*60),clamp(Math.max(m1,m0+8*60),15*60,24*60)];
-  const rows=list.map(([i,k,di])=>`<button class="hday" data-day="${k}"><span class="dl">${i===0?'Vandaag':i===1?'Gisteren':DS[new Date(di.s0).getDay()]+' '+new Date(di.s0).getDate()}<small>${MN[new Date(di.s0).getMonth()]}</small></span>${di.has?timeline(k,{sm:1,win}):'<span class="emptyrow">Leeg · tik om toe te voegen</span>'}<span class="tot">${di.has?hm(di.day):''}<small>${di.has?di.ml+' ml':''}</small></span></button>`).join('');
+  const rows=list.map(([i,k,di])=>`<button class="hday" data-day="${k}"><span class="dl">${i===0?'Vandaag':i===1?'Gisteren':DS[new Date(di.s0).getDay()]+' '+new Date(di.s0).getDate()}<small>${MN[new Date(di.s0).getMonth()]}</small></span>${di.has?timeline(k,{sm:1,win}):'<span class="emptyrow">Leeg · tik om toe te voegen</span>'}<span class="tot">${di.has?hm(di.day):''}<small>${di.has?di.feeds.filter(f=>f.k==='fles'||!f.k).length+'×':''}</small></span></button>`).join('');
   const hrs=[];const stp=win[1]-win[0]>12*60?3:2;for(let m=Math.ceil(win[0]/60/stp)*stp*60;m<=win[1];m+=stp*60){const f=(m-win[0])/(win[1]-win[0])*100;if(f>4&&f<96)hrs.push(`<span style="left:${f.toFixed(1)}%">${pad(Math.floor(m/60)%24)}</span>`)}
   return `<div class="dhead"><h2>Alle dagen</h2><label class="btn o sm pickd">Kies dag<input type="date" id="pickday" max="${today}" value="${today}" aria-label="Kies een dag"></label></div>
-  <p class="note" style="margin-top:0">Elke rij loopt van wakker worden tot naar bed. Rechts staat de dagslaap en de melk. Tik op een dag om hem te bekijken of iets toe te voegen, ook op lege dagen. Verder terug? Gebruik Kies dag.</p>
+  <p class="note" style="margin-top:0">Elke rij loopt van wakker worden tot naar bed. Rechts staat de dagslaap en het aantal flessen. Tik op een dag om hem te bekijken of iets toe te voegen, ook op lege dagen. Verder terug? Gebruik Kies dag.</p>
   <div class="legend" style="margin-bottom:8px"><span><i style="background:var(--sl)"></i>dutje</span><span><i style="background:var(--nt)"></i>nacht</span><span><i style="background:var(--fd);border-radius:50%"></i>voeding</span></div>
   <div class="card" style="padding:6px 14px">${rows||'<p class="empty">Nog geen gegevens.</p>'}
   <div class="hday" style="border:0;padding-top:2px"><span></span><div class="ax2">${hrs.join('')}</div><span></span></div></div>`;
@@ -1103,7 +1103,6 @@ function parseSeg(raw,now){
   }
   if(kind==='feed'&&o.ml==null&&o.k==='fles'){const n=take(/ (\d{2,3})(?= )/);if(n)o.ml=+n[1]}
   if(kind==='feed'&&o.ml!=null&&(o.ml<5||o.ml>400))return {ask:o.ml+' ml lijkt me niet te kloppen. Hoeveel was het?',reset:1};
-  if(kind==='feed'&&o.k==='fles'&&o.ml==null&&!/\d/.test(s))return {ask:'Hoeveel ml?'};
   if(/\d/.test(s))return {ask:`Ik weet niet wat ik met "${s.match(/\d[\d.,:]*/)[0]}" moet. Kun je het anders zeggen?`,reset:1};
   if(kind==='feed'&&o.k==='vast')o.n=raw.trim();
   return {o};
@@ -1136,7 +1135,7 @@ const talkWhen=t=>{const n=Date.now(),k=dk(t);return (k===dk(n)?'':k===addDays(d
 function talkAnswer(q){
   const now=Date.now(),A=sleepAdvice(),F=feedAdvice(),d=dayInfo(dk(now)),nm=esc(cfg.name);
   if(/hoeveel/.test(q)&&/\b(dutje|dutjes)\b/.test(q))return `Vandaag ${d.napList.length} ${d.napList.length===1?'dutje':'dutjes'}.`;
-  if(/hoeveel|hoe vaak/.test(q)&&RX.feed.test(q)){const n=d.feeds.filter(f=>f.k==='fles'||!f.k).length;return `Vandaag ${d.ml} ml, in ${n} ${n===1?'fles':'flessen'}.`};
+  if(/hoeveel|hoe vaak/.test(q)&&RX.feed.test(q)){const n=d.feeds.filter(f=>f.k==='fles'||!f.k).length;return `Vandaag ${n} ${n===1?'fles':'flessen'}${d.ml?', samen '+d.ml+' ml'+(d.feeds.some(f=>(f.k==='fles'||!f.k)&&!f.ml)?' (niet overal ingevuld)':''):''}.`};
   if(RX.feed.test(q)||/\bdrinken\b/.test(q)){
     if(!F.last)return 'Er staat nog geen voeding in.';
     return `Laatste voeding: ${talkWhen(F.last.s)}${F.last.ml?', '+F.last.ml+' ml':''}, ${dur(now-F.last.s)} geleden.${F.next?' Volgende rond '+clock(F.next)+'.':''}`;
@@ -1155,7 +1154,7 @@ function talkApply(o,now){
   const change=(e,v)=>{const old={...e};putEv({...e,...v});return ()=>{const c=EV.find(x=>x.id===old.id);if(c)putEv({...old,_day:c._day})}};
   if(o.kind==='feed'){
     const u=add({t:'feed',s:at,k:o.k,ml:o.k==='fles'?o.ml:null,mn:o.k==='borst'?o.mn:null,n:o.n||''});
-    return {txt:`${o.k==='fles'?'Fles, <b>'+o.ml+' ml</b>':o.k==='borst'?'Borstvoeding'+(o.mn?', <b>'+o.mn+' min</b>':''):'Vaste voeding'} om <b>${talkWhen(at)}</b>`,undo:u};
+    return {txt:`${o.k==='fles'?'Fles'+(o.ml?', <b>'+o.ml+' ml</b>':''):o.k==='borst'?'Borstvoeding'+(o.mn?', <b>'+o.mn+' min</b>':''):'Vaste voeding'} om <b>${talkWhen(at)}</b>`,undo:u};
   }
   if(o.kind==='wake'){
     if(run){if(at<=run.s)return {err:`${nm} viel volgens de app pas om ${talkWhen(run.s)} in slaap. Klopt je tijd?`};
@@ -1176,7 +1175,7 @@ function talkApply(o,now){
   return {txt:e==null?`${night?'Naar bed':'Dutje gestart'} om <b>${talkWhen(s)}</b>`:`${night?'Nachtslaap':'Dutje'} van <b>${talkWhen(s)}</b> tot <b>${clock(e)}</b>, ${dur(e-s)}`,undo:u};
 }
 let talk=[],talkPend='',rec=null;
-const TALK_EX=['Fles 120 ml, 10 minuten geleden','Slaapt sinds 5 minuten','Wakker','Dutje van 13:00 tot 14:15'];
+const TALK_EX=['Fles, 10 minuten geleden','Slaapt sinds 5 minuten','Wakker','Dutje van 13:00 tot 14:15'];
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
 function talkHtml(){
   return talk.length?talk.map((m,i)=>`<div class="tk ${m.me?'me':m.err?'er':''}">${m.h}${m.undo?`<button data-undo="${i}">Ongedaan maken</button>`:m.undone?'<em>Teruggedraaid</em>':''}</div>`).join('')
