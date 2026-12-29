@@ -974,7 +974,6 @@ function insights(M,ds){
   const out=[],n=esc(cfg.name);
   if(M.learnDays<3)out.push(`<div>Nog ${3-M.learnDays} dag${3-M.learnDays===1?'':'en'} met gegevens nodig voordat de app ${esc(poss(cfg.name))} eigen ritme gaat meewegen. Tot die tijd volgt het advies de richtlijn voor ${esc(M.g.name)}.</div>`);
   if(M.learnDays>=4)out.push(`<div>${n} doet meestal <b>${M.expNaps} dutje${M.expNaps===1?'':'s'}</b> per dag (richtlijn ${M.g.napR}). Het advies rekent daarmee.</div>`);
-  if(M.sweet)out.push(`<div>Na een wakkertijd van <b>${dur(M.sweet.from*MIN)}–${dur(M.sweet.to*MIN)}</b> slaapt ${n} het langst: gemiddeld ${dur(M.sweet.avg)} (${M.sweet.n} dutjes). Het advies schuift daar iets naartoe.</div>`);
   const r0=M.ww(0);if(r0.p!=null){const d=Math.round((r0.p-r0.g)/MIN);out.push(`<div>Eerste wakkertijd: ${n} zit op <b>${dur(r0.p)}</b>, ${Math.abs(d)<10?'precies volgens':d>0?Math.abs(d)+' min langer dan':Math.abs(d)+' min korter dan'} de richtlijn.</div>`)}
   if(M.wakeClock!=null&&M.bedClock!=null)out.push(`<div>Ritme: meestal wakker rond <b>${modClock(M.wakeClock)}</b> en naar bed rond <b>${modClock(M.bedClock)}</b>.</div>`);
   if(M.nightLen)out.push(`<div>Een nacht duurt bij ${n} meestal <b>${dur(M.nightLen)}</b> (inclusief korte wakkere momenten als die niet apart zijn genoteerd).</div>`);
