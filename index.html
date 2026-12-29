@@ -225,8 +225,9 @@ nav.tabs a[aria-current=page]{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 /* praten */
-.tkb{width:100%;min-height:52px;margin-top:10px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px}
-.tkb svg{width:20px;height:20px;color:var(--sl)}
+.mb.t{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 60px}
+.tkb{width:60px;height:60px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--sl);display:grid;place-items:center}
+.tkb svg{width:24px;height:24px}
 #tkl{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;margin-bottom:14px}
 .tk{align-self:flex-start;max-width:88%;background:var(--card2);border-radius:16px;padding:10px 14px;font-weight:600}
 .tk.me{align-self:flex-end;background:var(--sls)}
@@ -754,7 +755,7 @@ function viewHome(){
   let R=night?nightRange(A):null;
   if(!R){const r=dayRangeCore(today,A);R=A.state==='unknown'?[dayStart(today)+7*H,dayStart(today)+19.25*H]:r}
   const ring=ringDay(R,A,night&&!!nightRange(A),ctr,today);
-  return `${navRow(today,night&&!!nightRange(A))}<section class="hero">${ring}${sts?`<div class="sts">${sts}</div>`:''}</section><div class="mb">${btns}</div><button class="tkb" data-act="talk">${MIC}Praat of typ</button><div class="links">${links}</div>`;
+  return `${navRow(today,night&&!!nightRange(A))}<section class="hero">${ring}${sts?`<div class="sts">${sts}</div>`:''}</section><div class="mb t">${btns}<button class="tkb" data-act="talk" aria-label="Inspreken">${MIC}</button></div><div class="links">${links}</div>`;
 }
 function viewDayDetail(k){
   const today=dk(Date.now()),isToday=k===today;
@@ -1179,7 +1180,7 @@ const TALK_EX=['Fles 120 ml, 10 minuten geleden','Slaapt sinds 5 minuten','Wakke
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
 function talkHtml(){
   return talk.length?talk.map((m,i)=>`<div class="tk ${m.me?'me':m.err?'er':''}">${m.h}${m.undo?`<button data-undo="${i}">Ongedaan maken</button>`:m.undone?'<em>Teruggedraaid</em>':''}</div>`).join('')
-    :`<p class="note" style="margin:0 0 8px">Zeg of typ het gewoon, bijvoorbeeld:</p><div class="tex">${TALK_EX.map(x=>`<button data-say="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+    :`<p class="note" style="margin:0 0 8px">Zeg het gewoon, bijvoorbeeld:</p><div class="tex">${TALK_EX.map(x=>`<button data-say="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
 }
 function drawTalk(){const l=$('#tkl');if(l){l.innerHTML=talkHtml();l.scrollTop=l.scrollHeight}}
 function say(text){
@@ -1207,13 +1208,13 @@ function micGo(){
   let txt='',bad=false;
   r.onresult=e=>{txt=[...e.results].map(x=>x[0].transcript).join(' ');const i=$('#tkq');if(i)i.value=txt};
   r.onerror=e=>{if(rec!==r)return;if(e.error==='no-speech')toast('Ik hoorde niets');else if(e.error!=='aborted'){bad=true;fallback()}};
-  r.onend=()=>{if(rec!==r)return;rec=null;$('#mic')?.classList.remove('on');const i=$('#tkq');if(i&&txt.trim()&&!bad){i.value='';say(txt)}};
-  try{r.start();rec=r;$('#mic')?.classList.add('on')}catch(e){rec=null;fallback()}
+  r.onend=()=>{if(rec!==r)return;rec=null;$('#mic')?.classList.remove('on');const i=$('#tkq');if(i)i.placeholder='Tik op de microfoon';if(i&&txt.trim()&&!bad){i.value='';say(txt)}};
+  try{r.start();rec=r;$('#mic')?.classList.add('on');if(inp)inp.placeholder='Ik luister…'}catch(e){rec=null;fallback()}
 }
 
 /* ---------- sheets ---------- */
 const sheet=$('#sheet'),sbg=$('#sbg'),sbody=$('#sbody');
-function openSheet(st){sheetState=st;drawSheet();sheet.classList.add('open');sbg.classList.add('open');setTimeout(()=>sheet.querySelector('h3')?.focus?.(),50)}
+function openSheet(st){sheetState=st;drawSheet();sheet.classList.add('open');sbg.classList.add('open');if(st.kind!=='talk')setTimeout(()=>sheet.querySelector('h3')?.focus?.(),50)}
 function closeSheet(){micStop();talkPend='';sheetState=null;sheet.classList.remove('open');sbg.classList.remove('open')}
 function readSheet(){if(!sheetState)return;const parts={};sheet.querySelectorAll('[data-part]').forEach(i=>{const [k,w]=i.dataset.part.split(':');(parts[k]??={})[w]=i.value});
   for(const k in parts){const {d,t}=parts[k];sheetState[k]=t?((d||(k==='e'&&sheetState.s?sheetState.s.split('T')[0]:dk(Date.now())))+'T'+t):''}
@@ -1277,7 +1278,7 @@ function drawSheet(){
       <div class="acts2"><button class="btn o sm" data-act="cancel">Sluiten</button></div>`;return;
   }else if(s.kind==='talk'){
     sbody.innerHTML=`<h3 id="shT" tabindex="-1">Praat met de app</h3><div id="tkl" aria-live="polite">${talkHtml()}</div>
-      <div class="tkf"><input id="tkq" aria-label="Wat is er gebeurd?" placeholder="Fles 120, net" autocomplete="off" enterkeyhint="send"><button id="mic" data-act="mic" aria-label="Inspreken">${MIC}</button><button data-act="say" aria-label="Versturen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
+      <div class="tkf"><input id="tkq" aria-label="Wat is er gebeurd?" placeholder="Tik op de microfoon" autocomplete="off" enterkeyhint="send"><button id="mic" data-act="mic" aria-label="Inspreken">${MIC}</button><button data-act="say" aria-label="Versturen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
       <div class="acts2"><button class="btn o sm" data-act="cancel">Sluiten</button></div>`;const l=$('#tkl');l.scrollTop=l.scrollHeight;return;
   }else if(s.kind==='import'){
     h=`<h3 id="shT" tabindex="-1">Gegevens importeren</h3><p class="note">Plak hier een eerder gekopieerde export. Bestaande notities met hetzelfde id worden overschreven, de rest blijft staan.</p>
@@ -1371,7 +1372,7 @@ document.addEventListener('click',ev=>{
     case 'prev':viewDay=addDays(viewDay||dk(now),-1);render();break;
     case 'next':if(viewDay&&viewDay<dk(now)){viewDay=addDays(viewDay,1);render()}break;
     case 'days':viewDay=null;render();break;
-    case 'talk':openSheet({kind:'talk'});break;
+    case 'talk':openSheet({kind:'talk'});micGo();break;
     case 'mic':micGo();break;
     case 'say':{const i=$('#tkq');if(i){const v=i.value;i.value='';say(v)}break}
     case 'add':openSheet({kind:'add'});break;
