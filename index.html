@@ -326,7 +326,7 @@ textarea{min-height:120px}
 /* ---------- tijdzone ---------- */
 // Een gekoppelde browser elders (zoals die van Claude) rekent ook in Nederlandse tijd.
 const Date=(()=>{const N=globalThis.Date;let on=false;
-  try{on=localStorage.getItem('sammy-ext')==='1'&&Intl.DateTimeFormat().resolvedOptions().timeZone!=='Europe/Amsterdam'}catch(e){}
+  try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;on=/^(Etc\/)?(UTC|GMT)$/.test(z)||(localStorage.getItem('sammy-ext')==='1'&&z!=='Europe/Amsterdam')}catch(e){}
   if(!on)return N;
   const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}),C=new Map();
   const off=t=>{const k=Math.floor(t/9e5);if(C.has(k))return C.get(k);const m=k*9e5,p={};f.formatToParts(new N(m)).forEach(x=>p[x.type]=+x.value);const o=N.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-m;C.set(k,o);return o};
