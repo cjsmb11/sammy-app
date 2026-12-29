@@ -323,6 +323,18 @@ textarea{min-height:120px}
 
 <script>
 {
+/* ---------- tijdzone ---------- */
+// Een gekoppelde browser elders (zoals die van Claude) rekent ook in Nederlandse tijd.
+const Date=(()=>{const N=globalThis.Date;let on=false;
+  try{on=localStorage.getItem('sammy-ext')==='1'&&Intl.DateTimeFormat().resolvedOptions().timeZone!=='Europe/Amsterdam'}catch(e){}
+  if(!on)return N;
+  const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}),C=new Map();
+  const off=t=>{const k=Math.floor(t/9e5);if(C.has(k))return C.get(k);const m=k*9e5,p={};f.formatToParts(new N(m)).forEach(x=>p[x.type]=+x.value);const o=N.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-m;C.set(k,o);return o};
+  const toMs=l=>{let t=l-off(l);return l-off(t)};
+  class A extends N{constructor(...a){a.length>1?super(toMs(N.UTC(...a))):super(...a)}}
+  for(const g of ['FullYear','Month','Date','Day','Hours','Minutes','Seconds'])A.prototype['get'+g]=function(){return new N(this.getTime()+off(this.getTime()))['getUTC'+g]()};
+  for(const g of ['Date','Hours','Minutes'])A.prototype['set'+g]=function(...a){const d=new N(this.getTime()+off(this.getTime()));d['setUTC'+g](...a);return this.setTime(toMs(d.getTime()))};
+  return A})();
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -955,6 +967,7 @@ function guideCard(){
    <p class="note">Richtlijnen zijn gemiddelden; elk kind is anders. Volg bij twijfel het advies van het consultatiebureau. Bronnen: <a href="https://huckleberrycare.com/blog/baby-sleep-schedule-by-age-nap-and-sleep-chart" target="_blank" rel="noopener">Huckleberry slaapschema per leeftijd</a>, <a href="https://health.clevelandclinic.org/wake-windows-by-age" target="_blank" rel="noopener">Cleveland Clinic wakkertijden</a>, <a href="https://jcsm.aasm.org/doi/10.5664/jcsm.5866" target="_blank" rel="noopener">AASM slaapaanbeveling</a>, <a href="https://webshop.voedingscentrum.nl/wp-content/uploads/2018/09/Flesvoeding.pdf" target="_blank" rel="noopener">Voedingscentrum flesvoeding</a>.</p></div>`;
 }
 
+const hasCode=()=>{try{return /^[A-Za-z0-9]{20,64}$/.test(new URLSearchParams(location.search).get('g')||localStorage.getItem('sammy-g')||'')}catch(e){return false}};
 function viewProfile(){
   const gr=(cfg.growth||[]).slice().sort((a,b)=>a.date<b.date?1:-1);
   return `<h2>Profiel</h2><div class="card">
@@ -971,7 +984,8 @@ function viewProfile(){
    <h2>Gegevens</h2><div class="card">
    <p style="margin-top:0">${mode==='db'?'Alles wordt online bewaard. Iedereen die deze app via jullie gezinslink opent, ziet en vult dezelfde gegevens. Deel de link alleen met mensen die mee mogen kijken.':'Geen verbinding met de online opslag. Wat je nu invult wordt bewaard en verstuurd zodra er weer verbinding is.'}</p>
    <p class="note">${EV.length} notities opgeslagen sinds ${EV.length?shortDay(dk(EV[0].s)):'–'}.</p>
-   <div class="acts2"><button class="btn o sm" data-act="export">Kopieer alle gegevens (JSON)</button><button class="btn o sm" data-act="import">Gegevens importeren</button></div></div>`;
+   <div class="acts2"><button class="btn o sm" data-act="export">Kopieer alle gegevens (JSON)</button><button class="btn o sm" data-act="import">Gegevens importeren</button></div>
+   ${hasCode()?`<div class="acts2" style="margin-top:10px"><button class="btn o sm" data-act="copy-link">Kopieer gezinslink</button></div>`:`<label class="fld" style="margin-top:20px"><span>Gezinslink</span><input id="pLink" type="password" autocomplete="off" placeholder="Plak hier jullie link"></label><div class="acts2"><button class="btn p sm" data-act="link">Verbinden</button></div>`}</div>`;
 }
 
 /* ---------- render ---------- */
@@ -1405,6 +1419,8 @@ document.addEventListener('click',ev=>{
     case 'del':{const e=EV.find(x=>x.id===sheetState?.id);if(e){if(t.dataset.sure){delEv(e);closeSheet();toast('Verwijderd')}else{t.dataset.sure=1;t.textContent='Zeker weten?'}}break}
     case 'save-profile':{const nm=$('#pName').value.trim().slice(0,40),b=$('#pBirth').value;if(nm)cfg.name=nm;if(/^\d{4}-\d\d-\d\d$/.test(b))cfg.birth=b;saveCfg();toast('Profiel opgeslagen');break}
     case 'add-growth':{const kg=parseFloat(String($('#gKg').value).replace(',','.')),cm=parseFloat(String($('#gCm').value).replace(',','.')),d=$('#gDate').value;if(!(kg>0)&&!(cm>0)){toast('Vul gewicht of lengte in');return}cfg.growth=[...(cfg.growth||[]),{date:d||dk(now),kg:kg>0?kg:null,cm:cm>0?cm:null}];saveCfg();toast('Meting opgeslagen');break}
+    case 'link':{const v=$('#pLink').value.trim(),m=v.match(/[?&]g=([A-Za-z0-9]{20,64})(?![A-Za-z0-9])/)||v.match(/^([A-Za-z0-9]{20,64})$/);if(!m){toast('Dit is geen geldige gezinslink');break}try{localStorage.setItem('sammy-g',m[1]);localStorage.setItem('sammy-ext','1');location.reload()}catch(e){toast('Verbinden lukt niet in deze browser')}break}
+    case 'copy-link':{const c=famCode();navigator.clipboard?.writeText(location.origin+location.pathname+'?g='+c).then(()=>toast('Link gekopieerd'),()=>toast('Kopiëren lukte niet'));break}
     case 'export':{const j=JSON.stringify({app:'sammy',exported:new Date().toISOString(),cfg,events:EV.map(({_day,...e})=>e)});navigator.clipboard?.writeText(j).then(()=>toast('Gekopieerd naar klembord'),()=>{openSheet({kind:'import',json:j});toast('Kopiëren lukte niet; selecteer de tekst')});break}
     case 'import':openSheet({kind:'import',json:''});break;
   }
@@ -1430,9 +1446,11 @@ function start(saved){
 const FB_CONFIG={"apiKey":"AIzaSyC60tEAjL0OldXtmFjXB41r8tOyUTc9ZUQ","authDomain":"sammy-slaap.firebaseapp.com","projectId":"sammy-slaap","storageBucket":"sammy-slaap.firebasestorage.app","messagingSenderId":"86093148004","appId":"1:86093148004:web:3788661ab7c00505e19471"};
 const FB_V='13.5.1';
 function famCode(){
-  let c=null;try{c=new URLSearchParams(location.search).get('g')}catch(e){}
+  let c=null,ext=false;try{ext=localStorage.getItem('sammy-ext')==='1'}catch(e){}
+  try{c=new URLSearchParams(location.search).get('g')}catch(e){}
   if(c&&/^[A-Za-z0-9]{20,64}$/.test(c)){try{localStorage.setItem('sammy-g',c)}catch(e){}return c}
   try{c=localStorage.getItem('sammy-g')}catch(e){}
+  if(ext&&c&&/^[A-Za-z0-9]{20,64}$/.test(c))return c;
   if(c&&/^[A-Za-z0-9]{20,64}$/.test(c)){try{const u=new URL(location.href);u.searchParams.set('g',c);history.replaceState(null,'',u)}catch(e){}return c}
   return null;
 }
