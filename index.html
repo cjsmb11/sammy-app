@@ -967,20 +967,22 @@ function spark(P,col,w=150,h=58,fmt){
   return `<svg class="spk" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(V.map(p=>p.x+' '+(p.f||'')).join(', '))}"><polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===pts.length-1?4:2.5}" fill="${col}"/>${lb||(fmt&&(i===0||i===pts.length-1))?`<text x="${p[0].toFixed(1)}" y="${(p[1]-9).toFixed(1)}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" ${i===0?'dx="-8"':i===pts.length-1?'dx="8"':''}>${esc(p[2].f)}</text>`:''}`).join('')}
    <text x="2" y="${h-3}">${esc(P[0].sx)}</text><text x="${w-2}" y="${h-3}" text-anchor="end">${esc(P[P.length-1].sx)}</text></svg>`;
 }
-// kans per kwartier dat hij een dutje doet, plus flessen per uur
+// kans per kwartier dat hij een dutje doet, plus flessen per half uur; alleen van 07:00 tot 19:00
+const CA=420,CB=1140;
 function density(L){
-  const s=new Array(96).fill(0),f=new Array(24).fill(0);
-  L.forEach(d=>{for(let i=0;i<96;i++){const t=(i+.5)*15;if(d.napList.some(n=>n.e&&mod(n.s)<=t&&mod(n.s)+nl(n)/MIN>t))s[i]++}d.feeds.filter(isFl).forEach(x=>f[Math.floor(mod(x.s)/60)]++)});
-  const n=Math.max(1,L.length),p=s.map(v=>v/n);let b=0;p.forEach((v,i)=>{if(v>p[b])b=i});let e=b;while(e<95&&p[e+1]===p[b])e++;
+  const s=new Array(96).fill(0),f=new Array(48).fill(0);
+  L.forEach(d=>{for(let i=CA/15;i<CB/15;i++){const t=(i+.5)*15;if(d.napList.some(n=>n.e&&mod(n.s)<=t&&mod(n.s)+nl(n)/MIN>t))s[i]++}d.feeds.filter(isFl).forEach(x=>{const m=mod(x.s);if(m>=CA&&m<CB)f[Math.floor(m/30)]++})});
+  const n=Math.max(1,L.length),p=s.map(v=>v/n);let b=0;p.forEach((v,i)=>{if(v>p[b])b=i});let e=b;while(e<CB/15-1&&p[e+1]===p[b])e++;
   return {p,f,peak:p[b],at:(b+e+1)/2*15};
 }
-const PT=(m,r,C=180)=>{const q=(m/1440*360+180)*Math.PI/180;return [C+r*Math.sin(q),C-r*Math.cos(q)]}; // 12:00 boven, 00:00 onder
+const PT=(m,r,C=180)=>{const q=m/720*2*Math.PI;return [C+r*Math.sin(q),C-r*Math.cos(q)]}; // gewone klok: 12 boven, van 7 tot 7 rond
 function clockCard(L){
   const N=L.filter(d=>d.napList.length);if(N.length<3)return few('Na drie dagen met dutjes verschijnt hier de klok.');
   const Q=density(N),pk=Q.peak||1,mxf=Math.max(1,...Q.f),r0=82,r1=138,f=v=>v.toFixed(1);let s=`<circle cx="180" cy="180" r="${r0}" fill="none" stroke="rgba(255,255,255,.14)"/><circle cx="180" cy="180" r="${r1}" fill="none" stroke="rgba(255,255,255,.07)"/>`;
   Q.p.forEach((p,i)=>{if(!p)return;const R=r0+3+p/pk*(r1-r0-9),a=PT(i*15+.8,r0+3),b=PT(i*15+.8,R),c=PT(i*15+14.2,R),d=PT(i*15+14.2,r0+3);s+=`<path d="M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}L${f(c[0])} ${f(c[1])}L${f(d[0])} ${f(d[1])}Z" fill="var(--sl)" opacity="${(.35+.65*p/pk).toFixed(2)}"/>`});
-  Q.f.forEach((v,h)=>{if(!v)return;const p=PT(h*60+30,151);s+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(2+6*Math.sqrt(v/mxf))}" fill="var(--fd)" opacity=".9"/>`});
-  [[0,'00'],[6,'06'],[12,'12'],[18,'18']].forEach(([h,t])=>{const p=PT(h*60,172);s+=`<text x="${f(p[0])}" y="${f(p[1]+4)}" text-anchor="middle">${t}</text>`});
+  Q.f.forEach((v,h)=>{if(!v)return;const p=PT(h*30+15,151);s+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(2+6*Math.sqrt(v/mxf))}" fill="var(--fd)" opacity=".9"/>`});
+  {const a=PT(CA,r0-5),b=PT(CA,r1+5);s+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="rgba(255,255,255,.3)"/>`}
+  [[7,'07 | 19'],[9,'09'],[12,'12'],[15,'15'],[17,'17']].forEach(([h,t])=>{const p=PT(h*60,172);s+=`<text x="${f(p[0])}" y="${f(p[1]+4)}" text-anchor="middle">${t}</text>`});
   return `<div class="dial"><svg viewBox="0 0 360 360" role="img" aria-label="Kans op een dutje per tijdstip, het grootst rond ${modClock(Q.at)}">${s}</svg><div class="dc"><span>vaakst in slaap</span><b>${modClock(Q.at)}</b><span>${Math.round(Q.peak*100)}% van de dagen</span></div></div>
    <div class="legend" style="justify-content:center"><span><i style="background:var(--sl)"></i>dutje, hoe langer de straal hoe vaker</span><span><i class="o" style="background:var(--fd)"></i>fles</span></div>`;
 }
@@ -1119,11 +1121,12 @@ async function drawMonth(){
   let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<110;i++){x.fillStyle=`rgba(255,255,255,${(.12+rn()*.45).toFixed(2)})`;const a=rn()*W,b=rn()*HH*.8,z=.8+rn()*1.8;if(Math.hypot(a-W/2,b-672)<395||(b<235&&Math.abs(a-W/2)<330))continue;x.beginPath();x.arc(a,b,z,0,7);x.fill()}
   const last=L[L.length-1].k,mo=Math.floor(ageM(addDays(last,1))+.02);
   T(cfg.name||'Baby',W/2,150,104,800,'#EEF0F8');T(`${MNL[+mcMonth.slice(5)-1]} ${mcMonth.slice(0,4)}${mo>0?`, ${mo} maand${mo===1?'':'en'} oud`:''}`,W/2,212,36,600,'#B4BAD3');
-  const cx=W/2,cy=672,r0=182,r1=318,mf=Math.max(1,...Q.f),pt=(m,r)=>{const a=(m/1440*360+180)*Math.PI/180;return [cx+r*Math.sin(a),cy-r*Math.cos(a)]};
+  const cx=W/2,cy=672,r0=182,r1=318,mf=Math.max(1,...Q.f),pt=(m,r)=>{const a=m/720*2*Math.PI;return [cx+r*Math.sin(a),cy-r*Math.cos(a)]};
   x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.14)';x.beginPath();x.arc(cx,cy,r0,0,7);x.stroke();
   Q.p.forEach((p,i)=>{if(!p)return;const R=r0+8+p/(Q.peak||1)*(r1-r0-14);x.globalAlpha=.35+.65*p/(Q.peak||1);x.fillStyle='#A797FF';x.beginPath();[[.8,r0+8],[.8,R],[14.2,R],[14.2,r0+8]].forEach(([o,r],j)=>{const q=pt(i*15+o,r);j?x.lineTo(...q):x.moveTo(...q)});x.closePath();x.fill()});x.globalAlpha=1;
-  Q.f.forEach((v,h)=>{if(!v)return;const q=pt(h*60+30,350);x.fillStyle='#7FD8C4';x.beginPath();x.arc(...q,5+14*Math.sqrt(v/mf),0,7);x.fill()});
-  [[0,'00'],[6,'06'],[12,'12'],[18,'18']].forEach(([h,t])=>{const q=pt(h*60,404);T(t,q[0],q[1]+9,26,600,'#9AA2BF')});
+  Q.f.forEach((v,h)=>{if(!v)return;const q=pt(h*30+15,350);x.fillStyle='#7FD8C4';x.beginPath();x.arc(...q,5+14*Math.sqrt(v/mf),0,7);x.fill()});
+  {const a=pt(CA,r0-12),b=pt(CA,r1+12);x.strokeStyle='rgba(255,255,255,.3)';x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}
+  [[7,'07 | 19'],[9,'09'],[12,'12'],[15,'15'],[17,'17']].forEach(([h,t])=>{const q=pt(h*60,404);T(t,q[0],q[1]+9,26,600,'#9AA2BF')});
   T(String(N.length),cx,cy+32,150,800,'#EEF0F8');T(N.length===1?'dutje':'dutjes',cx,cy+88,36,600,'#B4BAD3');
   const S=[[Math.round(N.reduce((a,n)=>a+nl(n),0)/H)+' uur','overdag geslapen','#C5BAFF'],[N.length?dur(Math.max(...N.map(nl))):'–','langste dutje','#C5BAFF'],[String(L.reduce((a,d)=>a+flN(d),0)),'flessen','#7FD8C4']];
   S.forEach((s,i)=>{const X=W/2+(i-1)*330;T(s[0],X,1190,62,800,s[2]);T(s[1],X,1238,30,600,'#B4BAD3');if(i){x.fillStyle='rgba(255,255,255,.14)';x.fillRect(X-165,1134,2,110)}});
