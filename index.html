@@ -566,7 +566,9 @@ function dayPlan(A){
     const short=left!=null&&left>75*MIN;               // nog veel in te halen: laatste dutje mag iets langer
     if(last&&!running&&g>0&&t>=d0+16.9*H){ // te laat voor nog een dutje: liever vroeg naar bed, als dat binnen zijn wakkertijd past
       const w=M.ww(M.expNaps).v,pe=steps[steps.length-1].end;if(six-pe<=w*1.08){steps.push({k:'bed',at:Math.max(six,pe+w)});break}}
-    if(last){len=short?90*MIN:clamp(len,30*MIN,60*MIN);const lim=d0+(short?17.5:17)*H;if(t+len>lim)len=Math.max(20*MIN,lim-t)}
+    if(last){len=short?90*MIN:clamp(len,30*MIN,60*MIN);
+      len=Math.max(len,Math.min(90*MIN,d0+18.5*H-M.ww(M.expNaps).v-t)); // vroeg laatste dutje: zo lang laten slapen dat bedtijd niet te vroeg wordt
+      const lim=d0+(short?17.5:17)*H;if(t+len>lim)len=Math.max(20*MIN,lim-t)}
     let end=t+len;const over=running&&end<now;if(over)end=last?now:now+15*MIN;
     steps.push({k:'nap',at:t,end,last,run:!!running,over:!!(over&&last)});slept+=end-t;running=null;
     // is de dagslaap dan nog steeds laag, dan is de volgende wakkertijd ook korter
@@ -576,7 +578,7 @@ function dayPlan(A){
     if(last||at>=d0+18.25*H){
       const w=M.ww(M.expNaps).v;at=end+w*f*cat;
       if(f>=1&&M.bedClock!=null){const p=d0+M.bedClock*MIN;if(Math.abs(p-at)<75*MIN)at=Math.min(at*.6+p*.4,end+w*1.08)}
-      steps.push({k:'bed',at:Math.max(at,Math.min(six,end+w))});break}
+      steps.push({k:'bed',at:Math.max(at,six)});break}
     t=at;i++;
   }
   return {steps,slept,M};
