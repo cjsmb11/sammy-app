@@ -230,7 +230,8 @@ nav.tabs a[aria-current=page]{color:var(--ink)}
 .sub{color:var(--mute);font-weight:600;font-size:14px;margin:-6px 0 12px}
 .lead{font-size:17px;font-weight:600;line-height:1.4;margin:0 0 14px;color:var(--mute)}.lead b{color:var(--ink)}
 .dial{position:relative;max-width:360px;margin:0 auto}.dial svg{display:block;width:100%}
-.dial .dc{position:absolute;inset:32%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2}
+.dial text.se{fill:var(--ink);font-weight:800;font-size:13px}
+.dial .dc{position:absolute;left:25%;right:25%;top:56.4%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2}
 .dial .dc b{font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.dial .dc span{font-size:12px;color:var(--mute);font-weight:600}
 .dial text,.smap text,.strip text,.spk text{fill:var(--mute);font:600 11px Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .card>.note:last-child{margin-bottom:0}.colx span{overflow:visible!important}.spk text{paint-order:stroke;stroke:#1b1c44;stroke-width:3px}
@@ -967,24 +968,30 @@ function spark(P,col,w=150,h=58,fmt){
   return `<svg class="spk" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(V.map(p=>p.x+' '+(p.f||'')).join(', '))}"><polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===pts.length-1?4:2.5}" fill="${col}"/>${lb||(fmt&&(i===0||i===pts.length-1))?`<text x="${p[0].toFixed(1)}" y="${(p[1]-9).toFixed(1)}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" ${i===0?'dx="-8"':i===pts.length-1?'dx="8"':''}>${esc(p[2].f)}</text>`:''}`).join('')}
    <text x="2" y="${h-3}">${esc(P[0].sx)}</text><text x="${w-2}" y="${h-3}" text-anchor="end">${esc(P[P.length-1].sx)}</text></svg>`;
 }
-// kans per kwartier dat hij een dutje doet, plus flessen per half uur; alleen van 07:00 tot 19:00
+// kans per kwartier dat hij een dutje doet, alleen van 07:00 tot 19:00
 const CA=420,CB=1140;
 function density(L){
-  const s=new Array(96).fill(0),f=new Array(48).fill(0);
-  L.forEach(d=>{for(let i=CA/15;i<CB/15;i++){const t=(i+.5)*15;if(d.napList.some(n=>n.e&&mod(n.s)<=t&&mod(n.s)+nl(n)/MIN>t))s[i]++}d.feeds.filter(isFl).forEach(x=>{const m=mod(x.s);if(m>=CA&&m<CB)f[Math.floor(m/30)]++})});
-  const n=Math.max(1,L.length),p=s.map(v=>v/n);let b=0;p.forEach((v,i)=>{if(v>p[b])b=i});let e=b;while(e<CB/15-1&&p[e+1]===p[b])e++;
-  return {p,f,peak:p[b],at:(b+e+1)/2*15};
+  const s=new Array(96).fill(0),A=CA/15,B=CB/15,n=Math.max(1,L.length);
+  L.forEach(d=>{for(let i=A;i<B;i++){const t=(i+.5)*15;if(d.napList.some(x=>x.e&&mod(x.s)<=t&&mod(x.s)+nl(x)/MIN>t))s[i]++}});
+  const p=s.map(v=>v/n);let b=A;p.forEach((v,i)=>{if(v>p[b])b=i});let e=b;while(e<B-1&&p[e+1]===p[b])e++;
+  return {p,peak:p[b],at:(b+e+1)/2*15};
 }
-const PT=(m,r,C=180)=>{const q=m/720*2*Math.PI;return [C+r*Math.sin(q),C-r*Math.cos(q)]}; // gewone klok: 12 boven, van 7 tot 7 rond
+// zelfde open cirkel als op het hoofdscherm: begint linksonder om 07:00 en stopt rechtsonder om 19:00
+function dialGeo(Q,cx,cy,r0,r1){
+  const at=(m,r)=>{const q=(215+(m-CA)/(CB-CA)*290)*Math.PI/180;return [cx+r*Math.sin(q),cy-r*Math.cos(q)]},f=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+  const sec=(m0,m1,a,b)=>{const lg=(m1-m0)/(CB-CA)*290>180?1:0;return `M${f(at(m0,a))}L${f(at(m0,b))}A${b} ${b} 0 ${lg} 1 ${f(at(m1,b))}L${f(at(m1,a))}A${a} ${a} 0 ${lg} 0 ${f(at(m0,a))}Z`};
+  const g=(r1-r0)*.07,pk=Q.peak||1;
+  return {at,track:sec(CA,CB,r0,r1),bars:Q.p.map((p,i)=>p?{d:sec(i*15+1,i*15+14,r0+g,r0+g+p/pk*(r1-r0-2*g)),o:.4+.6*p/pk}:null).filter(Boolean)};
+}
+const DH=[9,11,13,15,17],SUNP='M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5',MOONP='M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z';
 function clockCard(L){
   const N=L.filter(d=>d.napList.length);if(N.length<3)return few('Na drie dagen met dutjes verschijnt hier de klok.');
-  const Q=density(N),pk=Q.peak||1,mxf=Math.max(1,...Q.f),r0=82,r1=138,f=v=>v.toFixed(1);let s=`<circle cx="180" cy="180" r="${r0}" fill="none" stroke="rgba(255,255,255,.14)"/><circle cx="180" cy="180" r="${r1}" fill="none" stroke="rgba(255,255,255,.07)"/>`;
-  Q.p.forEach((p,i)=>{if(!p)return;const R=r0+3+p/pk*(r1-r0-9),a=PT(i*15+.8,r0+3),b=PT(i*15+.8,R),c=PT(i*15+14.2,R),d=PT(i*15+14.2,r0+3);s+=`<path d="M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}L${f(c[0])} ${f(c[1])}L${f(d[0])} ${f(d[1])}Z" fill="var(--sl)" opacity="${(.35+.65*p/pk).toFixed(2)}"/>`});
-  Q.f.forEach((v,h)=>{if(!v)return;const p=PT(h*30+15,151);s+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(2+6*Math.sqrt(v/mxf))}" fill="var(--fd)" opacity=".9"/>`});
-  {const a=PT(CA,r0-5),b=PT(CA,r1+5);s+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="rgba(255,255,255,.3)"/>`}
-  [[7,'07 | 19'],[9,'09'],[12,'12'],[15,'15'],[17,'17']].forEach(([h,t])=>{const p=PT(h*60,172);s+=`<text x="${f(p[0])}" y="${f(p[1]+4)}" text-anchor="middle">${t}</text>`});
-  return `<div class="dial"><svg viewBox="0 0 360 360" role="img" aria-label="Kans op een dutje per tijdstip, het grootst rond ${modClock(Q.at)}">${s}</svg><div class="dc"><span>vaakst in slaap</span><b>${modClock(Q.at)}</b><span>${Math.round(Q.peak*100)}% van de dagen</span></div></div>
-   <div class="legend" style="justify-content:center"><span><i style="background:var(--sl)"></i>dutje, hoe langer de straal hoe vaker</span><span><i class="o" style="background:var(--fd)"></i>fles</span></div>`;
+  const Q=density(N),G=dialGeo(Q,180,176,92,148),f=v=>v.toFixed(1);
+  let s=`<path d="${G.track}" fill="#282850" stroke="#282850" stroke-width="10" stroke-linejoin="round"/>`+G.bars.map(b=>`<path d="${b.d}" fill="var(--sl)" opacity="${b.o.toFixed(2)}"/>`).join('');
+  DH.forEach(h=>{const p=G.at(h*60,167);s+=`<text x="${f(p[0])}" y="${f(p[1]+4)}" text-anchor="middle">${pad(h)}</text>`});
+  s+=`<g fill="none" stroke="var(--sun)" stroke-width="2.2" stroke-linecap="round" transform="translate(129 262) scale(.75)"><path d="${SUNP}"/></g><path fill="var(--sl)" transform="translate(213 262) scale(.75)" d="${MOONP}"/><text class="se" x="138" y="297" text-anchor="middle">07:00</text><text class="se" x="222" y="297" text-anchor="middle">19:00</text>`;
+  return `<div class="dial"><svg viewBox="0 0 360 312" role="img" aria-label="Kans op een dutje van 07:00 tot 19:00, het grootst rond ${modClock(Q.at)}">${s}</svg><div class="dc"><span>vaakst in slaap</span><b>${modClock(Q.at)}</b><span>${Math.round(Q.peak*100)}% van de dagen</span></div></div>
+   <p class="note" style="text-align:center">Hoe hoger de balk, hoe vaker hij dan slaapt.</p>`;
 }
 function stripCard(S){
   const a=Math.floor((Math.min(...S.flatMap(s=>s.v))-15)/60)*60,b=Math.ceil((Math.max(...S.flatMap(s=>s.v))+15)/60)*60,X=m=>10+(m-a)/(b-a)*320,h=46;
@@ -1118,15 +1125,14 @@ async function drawMonth(){
   const x=cv.getContext('2d'),W=1080,HH=1350,td=dayInfo(dk(Date.now())),L=[...allInfo(),...(td.has?[td]:[])].filter(d=>d.k.startsWith(mcMonth)),N=napsOf(L),Q=density(L.filter(d=>d.napList.length));
   const T=(s,X,Y,z,w,c,al='center')=>{x.font=`${w} ${z}px Manrope,system-ui,sans-serif`;x.fillStyle=c;x.textAlign=al;x.fillText(s,X,Y)};
   const g=x.createLinearGradient(0,0,0,HH);[[0,'#33264d'],[.3,'#1f1c42'],[.55,'#181839'],[.85,'#1b3853'],[1,'#235069']].forEach(s=>g.addColorStop(...s));x.fillStyle=g;x.fillRect(0,0,W,HH);
-  let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<110;i++){x.fillStyle=`rgba(255,255,255,${(.12+rn()*.45).toFixed(2)})`;const a=rn()*W,b=rn()*HH*.8,z=.8+rn()*1.8;if(Math.hypot(a-W/2,b-672)<395||(b<235&&Math.abs(a-W/2)<330))continue;x.beginPath();x.arc(a,b,z,0,7);x.fill()}
+  let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<110;i++){x.fillStyle=`rgba(255,255,255,${(.12+rn()*.45).toFixed(2)})`;const a=rn()*W,b=rn()*HH*.8,z=.8+rn()*1.8;if(Math.hypot(a-W/2,b-668)<405||(b<235&&Math.abs(a-W/2)<330))continue;x.beginPath();x.arc(a,b,z,0,7);x.fill()}
   const last=L[L.length-1].k,mo=Math.floor(ageM(addDays(last,1))+.02);
   T(cfg.name||'Baby',W/2,150,104,800,'#EEF0F8');T(`${MNL[+mcMonth.slice(5)-1]} ${mcMonth.slice(0,4)}${mo>0?`, ${mo} maand${mo===1?'':'en'} oud`:''}`,W/2,212,36,600,'#B4BAD3');
-  const cx=W/2,cy=672,r0=182,r1=318,mf=Math.max(1,...Q.f),pt=(m,r)=>{const a=m/720*2*Math.PI;return [cx+r*Math.sin(a),cy-r*Math.cos(a)]};
-  x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.14)';x.beginPath();x.arc(cx,cy,r0,0,7);x.stroke();
-  Q.p.forEach((p,i)=>{if(!p)return;const R=r0+8+p/(Q.peak||1)*(r1-r0-14);x.globalAlpha=.35+.65*p/(Q.peak||1);x.fillStyle='#A797FF';x.beginPath();[[.8,r0+8],[.8,R],[14.2,R],[14.2,r0+8]].forEach(([o,r],j)=>{const q=pt(i*15+o,r);j?x.lineTo(...q):x.moveTo(...q)});x.closePath();x.fill()});x.globalAlpha=1;
-  Q.f.forEach((v,h)=>{if(!v)return;const q=pt(h*30+15,350);x.fillStyle='#7FD8C4';x.beginPath();x.arc(...q,5+14*Math.sqrt(v/mf),0,7);x.fill()});
-  {const a=pt(CA,r0-12),b=pt(CA,r1+12);x.strokeStyle='rgba(255,255,255,.3)';x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}
-  [[7,'07 | 19'],[9,'09'],[12,'12'],[15,'15'],[17,'17']].forEach(([h,t])=>{const q=pt(h*60,404);T(t,q[0],q[1]+9,26,600,'#9AA2BF')});
+  const cx=W/2,cy=668,G=dialGeo(Q,cx,cy,206,340);
+  const tp=new Path2D(G.track);x.fillStyle=x.strokeStyle='#2b2b57';x.lineWidth=24;x.lineJoin='round';x.fill(tp);x.stroke(tp);
+  x.fillStyle='#A797FF';G.bars.forEach(b=>{x.globalAlpha=b.o;x.fill(new Path2D(b.d))});x.globalAlpha=1;
+  DH.forEach(h=>{const q=G.at(h*60,386);T(pad(h),q[0],q[1]+9,27,600,'#9AA2BF')});
+  [[-96,SUNP,'07:00',1],[96,MOONP,'19:00',0]].forEach(([dx,p,t,ln])=>{x.save();x.translate(cx+dx-24,cy+204);x.scale(2,2);const q=new Path2D(p);if(ln){x.strokeStyle='#FFC27A';x.lineWidth=2.2;x.lineCap='round';x.stroke(q)}else{x.fillStyle='#A797FF';x.fill(q)}x.restore();T(t,cx+dx,cy+290,32,800,'#EEF0F8')});
   T(String(N.length),cx,cy+32,150,800,'#EEF0F8');T(N.length===1?'dutje':'dutjes',cx,cy+88,36,600,'#B4BAD3');
   const S=[[Math.round(N.reduce((a,n)=>a+nl(n),0)/H)+' uur','overdag geslapen','#C5BAFF'],[N.length?dur(Math.max(...N.map(nl))):'–','langste dutje','#C5BAFF'],[String(L.reduce((a,d)=>a+flN(d),0)),'flessen','#7FD8C4']];
   S.forEach((s,i)=>{const X=W/2+(i-1)*330;T(s[0],X,1190,62,800,s[2]);T(s[1],X,1238,30,600,'#B4BAD3');if(i){x.fillStyle='rgba(255,255,255,.14)';x.fillRect(X-165,1134,2,110)}});
