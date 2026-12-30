@@ -224,6 +224,42 @@ nav.tabs a[aria-current=page]{color:var(--ink)}
 .pick svg{width:20px;height:20px;margin-left:-4px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
+/* inzichten: patronen en groei */
+.itabs{position:sticky;top:0;z-index:20;margin:0 -20px;padding:calc(env(safe-area-inset-top) + 8px) 20px 8px;background:linear-gradient(#211f42 75%,transparent)}
+.itabs .seg button{min-height:44px}
+.sub{color:var(--mute);font-weight:600;font-size:14px;margin:-6px 0 12px}
+.lead{font-size:17px;font-weight:600;line-height:1.4;margin:0 0 14px;color:var(--mute)}.lead b{color:var(--ink)}
+.dial{position:relative;max-width:360px;margin:0 auto}.dial svg{display:block;width:100%}
+.dial .dc{position:absolute;inset:32%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2}
+.dial .dc b{font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.dial .dc span{font-size:12px;color:var(--mute);font-weight:600}
+.dial text,.smap text,.strip text,.spk text{fill:var(--mute);font:600 11px Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.card>.note:last-child{margin-bottom:0}.colx span{overflow:visible!important}.spk text{paint-order:stroke;stroke:#1b1c44;stroke-width:3px}
+@media(max-width:350px){.lr{grid-template-columns:96px minmax(0,1fr) 40px 56px!important;gap:6px!important}.cmp>*{font-size:14px}.cmp>:nth-child(-n+3){font-size:12px}.cmp{grid-template-columns:minmax(0,1.1fr) minmax(0,1.05fr) minmax(0,1fr)}.rng button{font-size:14px;white-space:nowrap}}
+.legend i.o{border-radius:50%}
+.smap svg,.strip svg,.spk{display:block;width:100%;height:auto}
+.smap h3{margin:18px 0 6px;text-transform:capitalize}.smap h3:first-child{margin-top:0}
+.sm2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sm2 .card{padding:14px}.sm2 .t{font-size:13px;font-weight:700;color:var(--mute);line-height:1.3;display:block;min-height:34px}
+.sm2 b.v{display:block;font-size:24px;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.sm2 .d{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:8px;line-height:1.35}
+.cmp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:0;font-variant-numeric:tabular-nums}
+.cmp>*{padding:10px 0 10px 8px;border-top:1px solid var(--line);font-weight:700;font-size:15px}
+.cmp>:nth-child(-n+3){border-top:0;padding-top:0;font-size:13px;color:var(--mute);line-height:1.3}
+.cmp>:nth-child(3n+1){padding-left:0;color:var(--mute);font-weight:600;font-size:14px}.cmp>:not(:nth-child(3n+1)){text-align:end}
+.stk{display:flex;gap:2px;height:28px}.stk i{border-radius:4px;min-width:3px}
+.stl{list-style:none;margin:14px 0 0;padding:0}.stl li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-weight:600;font-size:15px}
+.stl li:first-child{border-top:0}.stl i{width:12px;height:12px;border-radius:4px}.stl em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}.stl small{display:block;color:var(--mute);font-size:13px}
+.mtr{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.mtr b{font-size:24px;letter-spacing:-.02em}.mtr span{color:var(--mute);font-weight:700;font-size:14px}
+.mbar{height:14px;border-radius:7px;background:var(--bg);overflow:hidden;margin:10px 0 6px}.mbar i{display:block;height:100%;border-radius:7px;background:var(--sl)}
+.sig{padding:12px 0;border-top:1px solid var(--line)}.sig p{margin:0;display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:15px}.sig p em{font-style:normal;white-space:nowrap}
+.sig small{display:block;color:var(--mute);font-weight:600;font-size:13px}.sig .mbar{height:6px;margin:8px 0 0}
+.recs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rec{background:var(--card);border-radius:18px;padding:14px}.rec span{display:block;font-size:13px;font-weight:700;color:var(--mute)}.rec b{display:block;font-size:24px;letter-spacing:-.02em;line-height:1.3;font-variant-numeric:tabular-nums}.rec em{font-style:normal;font-size:12px;font-weight:600;color:var(--mute)}
+.cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}.cnt div+div{border-left:1px solid var(--line)}
+.cnt b{display:block;font-size:min(9.5vw,40px);line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--sl)}.cnt div:last-child b{color:var(--fdt)}.cnt span{font-size:13px;font-weight:600;color:var(--mute)}
+.pvt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;font-weight:700}.pvt th{font-size:13px;color:var(--mute);text-align:end;padding:0 0 6px}.pvt td{padding:9px 0;border-top:1px solid var(--line);text-align:end}.pvt td:first-child,.pvt th:first-child{text-align:start}.pvt td:last-child{color:var(--mute)}
+.mcard canvas{display:block;width:100%;border-radius:20px}.mcn{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.mcn b{text-transform:capitalize;font-size:17px}
+.mcard .btn{width:100%;margin-top:12px}
 /* inzichten */
 .tip{margin:20px 0 -8px;text-align:center;color:var(--mute);font-weight:600;font-size:15px}.tip b{color:var(--ink)}
 .pln{counter-reset:p;list-style:none;margin:0;padding:0}
@@ -400,7 +436,7 @@ const GL=[
 const LS='sammy-app-v1';
 let days={};               // 'YYYY-MM-DD' -> {events:{id:ev}}
 let cfg={name:'Sammy',birth:'2026-06-28',growth:[]};
-let homeDay=null,homeNight=null,pendingDay=null,mode='laden',db=null,EV=[],tab='vandaag',viewDay=null,statRange=7,full24=false,dialMode='auto',sheetState=null,loadedServer=false;
+let homeDay=null,homeNight=null,pendingDay=null,mode='laden',db=null,EV=[],tab='vandaag',viewDay=null,statRange=30,full24=false,dialMode='auto',sheetState=null,loadedServer=false;
 const loadLocal=()=>{try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){if(j.days&&typeof j.days==='object')days=j.days;if(j.cfg)cfg={...cfg,...j.cfg}}}catch(e){}};
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({days,cfg}))}catch(e){}};
 const T=new Set(['sleep','feed','wake']);
@@ -876,75 +912,227 @@ function colChart(items,max,opt={}){
   <div class="colx">${items.map((it,i)=>`<span>${(items.length<=16||i%Math.ceil(items.length/10)===0)?esc(it.x):''}</span>`).join('')}</div>`;
 }
 
+/* ---------- inzichten: rekenwerk ---------- */
+let insTab='vandaag',mapAll=false,mcMonth=null,_all=null,_bt=null;
+const MNL=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+const n1=v=>v==null?'–':(Math.round(v*10)/10).toFixed(1).replace('.',','),nl=e=>e.e-e.s,ageM=k=>(dayStart(k)-dayStart(cfg.birth))/D/30.4375;
+const isFl=f=>f.k!=='vast',flN=d=>d.feeds.filter(isFl).length;
+const kd=k=>+k.slice(8)+' '+MN[+k.slice(5,7)-1],kr=(a,b)=>a===b?kd(a):a.slice(0,7)===b.slice(0,7)?+a.slice(8)+'–'+kd(b):kd(a)+' – '+kd(b);
+const okDay=d=>d.wake!=null&&d.bed!=null&&d.napList.length>0&&d.napList.every(n=>n.e)&&!d.gaps.length;
+const share=(a,f)=>a.length?a.filter(f).length/a.length:0,MNs=m=>m*MIN;
+// alle dagen voor vandaag met gegevens, oud naar nieuw
+function allInfo(){
+  const t=dk(Date.now());if(_all&&_all.t===t&&_all.ev===EV)return _all.L;
+  const L=[...new Set(EV.map(e=>dk(e.s)))].filter(k=>k<t&&k>=cfg.birth).sort().map(k=>dayInfo(k)).filter(d=>d.has);
+  _all={t,ev:EV,L};return L;
+}
+// tijdvakken: per week, en zodra er een maand of drie is per kalendermaand
+function periods(L){
+  if(!L.length)return [];
+  const t=dayStart(dk(Date.now())),ago=k=>Math.round((t-dayStart(k))/D),byM=ago(L[0].k)>84,o={};
+  L.forEach(d=>{const i=byM?d.k.slice(0,7):String(5e4-Math.floor((ago(d.k)-1)/7));(o[i]??=[]).push(d)});
+  return Object.keys(o).sort().map(i=>({x:byM?MN[+i.slice(5)-1]:kr(o[i][0].k,o[i][o[i].length-1].k),sx:byM?MN[+i.slice(5)-1]:kd(o[i][0].k),L:o[i]})).filter(p=>p.L.length>=3).slice(-12);
+}
+// rekent een stukje van de app uit alsof het tijdstip t is, met alleen wat toen bekend was
+function asOf(t,fn){
+  const n=Date.now,E=EV,m=_model,a=_modelAt;
+  try{Date.now=()=>t;EV=E.filter(e=>e.s<=t&&e.s>t-46*D).map(e=>e.e!=null&&e.e>t?{...e,e:null}:e);_model=null;return fn()}
+  finally{Date.now=n;EV=E;_model=m;_modelAt=a}
+}
+function backtest(){
+  const t=dk(Date.now());if(_bt&&_bt.ev===EV&&_bt.t===t)return _bt.R;
+  const R=[],mx=MNs(guide().ww[1]+2);
+  [...allInfo().slice(-14),dayInfo(t)].forEach(d=>{
+    if(d.wake==null)return;let p=d.wake;const rows=[];
+    d.napList.forEach((n,i)=>{const from=p;p=n.e;if(from==null||n.s-from>mx||n.s-from<10*MIN)return;
+      const A=asOf(from+MIN,()=>model().learnDays>=3?sleepAdvice():null);if(!A||A.state!=='awake')return;
+      rows.push({i,at:A.at,real:n.s,df:Math.round((n.s-A.at)/MIN)})});
+    if(rows.length)R.push({k:d.k,rows});
+  });
+  _bt={ev:EV,t,R};return R;
+}
+const feedGaps=L=>L.flatMap(d=>{const f=d.feeds.filter(isFl).map(x=>x.s),o=[];for(let i=1;i<f.length;i++){const g=f[i]-f[i-1],h=mod(f[i-1])/60;if(g>=45*MIN&&g<=6*H&&h>=6&&h<20)o.push(g)}return o});
+const napsOf=L=>L.flatMap(d=>d.napList.filter(n=>n.e));
+// afwijking van zijn gewone begintijd per dutje, in minuten
+function shifts(L,N){const o=[];for(let i=0;i<N;i++){const v=L.map(d=>d.napList[i]).filter(Boolean).map(n=>mod(n.s));if(v.length<3)continue;const m=median(v);o.push({i,m,v,dev:avg(v.map(x=>Math.abs(x-m)))})}return o}
+
+/* ---------- inzichten: tekenen ---------- */
+const few=t=>`<p class="note" style="margin:0">${t}</p>`;
+const cmp=(a,b,r)=>`<div class="cmp"><span></span><span>${a}</span><span>${b}</span>${r.map(x=>`<span>${x[0]}</span><span>${x[1]}</span><span>${x[2]}</span>`).join('')}</div>`;
+const stack=(P,T)=>`<div class="stk">${P.filter(p=>p.n).map(p=>`<i style="flex:${p.n};background:${p.c}"></i>`).join('')}</div><ul class="stl">${P.map(p=>`<li><i style="background:${p.c}"></i><span>${p.t}${p.s?`<small>${p.s}</small>`:''}</span><em>${Math.round(p.n/T*100)}%</em></li>`).join('')}</ul>`;
+function spark(P,col,w=150,h=58,fmt){
+  const V=P.filter(p=>p.v!=null);if(V.length<2)return '';
+  const lo=Math.min(...V.map(p=>p.v)),hi=Math.max(...V.map(p=>p.v)),r=(hi-lo)||1,t=fmt?20:8,X=i=>10+i*(w-20)/(P.length-1),Y=v=>t+(1-(v-lo)/r)*(h-t-22);
+  const pts=P.map((p,i)=>p.v==null?null:[X(i),Y(p.v),p]).filter(Boolean),lb=fmt&&pts.length<=6;
+  return `<svg class="spk" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(V.map(p=>p.x+' '+(p.f||'')).join(', '))}"><polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===pts.length-1?4:2.5}" fill="${col}"/>${lb||(fmt&&(i===0||i===pts.length-1))?`<text x="${p[0].toFixed(1)}" y="${(p[1]-9).toFixed(1)}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" ${i===0?'dx="-8"':i===pts.length-1?'dx="8"':''}>${esc(p[2].f)}</text>`:''}`).join('')}
+   <text x="2" y="${h-3}">${esc(P[0].sx)}</text><text x="${w-2}" y="${h-3}" text-anchor="end">${esc(P[P.length-1].sx)}</text></svg>`;
+}
+// kans per kwartier dat hij een dutje doet, plus flessen per uur
+function density(L){
+  const s=new Array(96).fill(0),f=new Array(24).fill(0);
+  L.forEach(d=>{for(let i=0;i<96;i++){const t=(i+.5)*15;if(d.napList.some(n=>n.e&&mod(n.s)<=t&&mod(n.s)+nl(n)/MIN>t))s[i]++}d.feeds.filter(isFl).forEach(x=>f[Math.floor(mod(x.s)/60)]++)});
+  const n=Math.max(1,L.length),p=s.map(v=>v/n);let b=0;p.forEach((v,i)=>{if(v>p[b])b=i});let e=b;while(e<95&&p[e+1]===p[b])e++;
+  return {p,f,peak:p[b],at:(b+e+1)/2*15};
+}
+const PT=(m,r,C=180)=>{const q=(m/1440*360+180)*Math.PI/180;return [C+r*Math.sin(q),C-r*Math.cos(q)]}; // 12:00 boven, 00:00 onder
+function clockCard(L){
+  const N=L.filter(d=>d.napList.length);if(N.length<3)return few('Na drie dagen met dutjes verschijnt hier de klok.');
+  const Q=density(N),pk=Q.peak||1,mxf=Math.max(1,...Q.f),r0=82,r1=138,f=v=>v.toFixed(1);let s=`<circle cx="180" cy="180" r="${r0}" fill="none" stroke="rgba(255,255,255,.14)"/><circle cx="180" cy="180" r="${r1}" fill="none" stroke="rgba(255,255,255,.07)"/>`;
+  Q.p.forEach((p,i)=>{if(!p)return;const R=r0+3+p/pk*(r1-r0-9),a=PT(i*15+.8,r0+3),b=PT(i*15+.8,R),c=PT(i*15+14.2,R),d=PT(i*15+14.2,r0+3);s+=`<path d="M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}L${f(c[0])} ${f(c[1])}L${f(d[0])} ${f(d[1])}Z" fill="var(--sl)" opacity="${(.35+.65*p/pk).toFixed(2)}"/>`});
+  Q.f.forEach((v,h)=>{if(!v)return;const p=PT(h*60+30,151);s+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(2+6*Math.sqrt(v/mxf))}" fill="var(--fd)" opacity=".9"/>`});
+  [[0,'00'],[6,'06'],[12,'12'],[18,'18']].forEach(([h,t])=>{const p=PT(h*60,172);s+=`<text x="${f(p[0])}" y="${f(p[1]+4)}" text-anchor="middle">${t}</text>`});
+  return `<div class="dial"><svg viewBox="0 0 360 360" role="img" aria-label="Kans op een dutje per tijdstip, het grootst rond ${modClock(Q.at)}">${s}</svg><div class="dc"><span>vaakst in slaap</span><b>${modClock(Q.at)}</b><span>${Math.round(Q.peak*100)}% van de dagen</span></div></div>
+   <div class="legend" style="justify-content:center"><span><i style="background:var(--sl)"></i>dutje, hoe langer de straal hoe vaker</span><span><i class="o" style="background:var(--fd)"></i>fles</span></div>`;
+}
+function stripCard(S){
+  const a=Math.floor((Math.min(...S.flatMap(s=>s.v))-15)/60)*60,b=Math.ceil((Math.max(...S.flatMap(s=>s.v))+15)/60)*60,X=m=>10+(m-a)/(b-a)*320,h=46;
+  let s='';for(let m=Math.ceil(a/120)*120;m<=b;m+=120)s+=`<line x1="${X(m)}" x2="${X(m)}" y1="4" y2="${S.length*h}" stroke="rgba(255,255,255,.07)"/><text x="${X(m)}" y="${S.length*h+14}" text-anchor="middle">${pad(m/60)}</text>`;
+  S.forEach((r,j)=>{const y=j*h+30,q=[...r.v].sort((x,z)=>x-z),lo=q[Math.floor(q.length*.25)],hi=q[Math.min(q.length-1,Math.floor(q.length*.75))];
+    s+=`<text x="2" y="${y-15}">Dutje ${r.i+1}, meestal ${modClock(r.m)}, schuift ±${Math.round(r.dev)} min</text><rect x="${X(lo)-5}" y="${y-8}" width="${X(hi)-X(lo)+10}" height="16" rx="8" fill="var(--sls)"/>${r.v.map(v=>`<circle cx="${X(v).toFixed(1)}" cy="${y}" r="4" fill="var(--sl)" fill-opacity=".75" stroke="#1c1d45" stroke-width="1"/>`).join('')}`});
+  return `<div class="strip"><svg viewBox="0 0 340 ${S.length*h+18}">${s}</svg></div>`;
+}
+function dayStrip(d,y,h,X,a,b){ // dutjes en flessen van een dag als balkjes
+  const c=m=>clamp(m,a,b);let s='';
+  d.napList.forEach(n=>{const p=mod(n.s),q=n.e?p+nl(n)/MIN:p+20;if(q<=a||p>=b)return;s+=`<rect x="${X(c(p)).toFixed(1)}" y="${y}" width="${Math.max(2,X(c(q))-X(c(p))).toFixed(1)}" height="${h}" rx="2.5" fill="var(--sl)"/>`});
+  d.feeds.filter(isFl).forEach(f=>{const m=mod(f.s);if(m>=a&&m<=b)s+=`<circle cx="${X(m).toFixed(1)}" cy="${y+h/2}" r="2.6" fill="var(--fd)" stroke="#1c1d45" stroke-width="1"/>`});
+  return s;
+}
+function sleepMap(L){
+  const td=dayInfo(dk(Date.now())),A=td.has?[...L,td]:L;if(!A.length)return few('Nog geen dagen.');
+  const M={};A.forEach(d=>(M[d.k.slice(0,7)]??={})[d.k]=d);const ks=Object.keys(M).sort().reverse(),a=360,b=1200,X=m=>26+(m-a)/(b-a)*308,h=11;
+  return `<div class="smap">${(mapAll?ks:ks.slice(0,3)).map(m=>{
+    const first=Object.keys(M[m]).sort()[0],last=Object.keys(M[m]).sort().pop(),R=[];for(let k=first;k<=last;k=addDays(k,1))R.push(k);
+    let s='';for(let t=a;t<=b;t+=180)s+=`<line x1="${X(t)}" x2="${X(t)}" y1="14" y2="${14+R.length*h}" stroke="rgba(255,255,255,.08)"/><text x="${X(t)}" y="9" text-anchor="${t===b?'end':t===a?'start':'middle'}">${pad(t/60)}</text>`;
+    R.forEach((k,i)=>{const y=14+i*h,w=new Date(dayStart(k)).getDay();s+=`<rect x="26" y="${y+1}" width="308" height="${h-2}" rx="2.5" fill="rgba(255,255,255,${w===0||w===6?.07:.03})"/>`;if(w===1||(k===first&&w!==0&&w!==6))s+=`<text x="20" y="${y+9}" text-anchor="end">${+k.slice(8)}</text>`;if(M[m][k])s+=dayStrip(M[m][k],y+1,h-2,X,a,b)});
+    return `<h3>${MNL[+m.slice(5)-1]} ${m.slice(0,4)}</h3><svg viewBox="0 0 340 ${16+R.length*h}" role="img" aria-label="Dutjes en flessen per dag in ${MNL[+m.slice(5)-1]}">${s}</svg>`}).join('')}
+   <div class="legend"><span><i style="background:var(--sl)"></i>dutje</span><span><i class="o" style="background:var(--fd)"></i>fles</span><span><i style="background:rgba(255,255,255,.14)"></i>weekend</span></div>
+   ${ks.length>3?`<button class="btn o sm" style="margin-top:14px" data-act="mapall">${mapAll?'Laatste drie maanden':'Toon alle '+ks.length+' maanden'}</button>`:''}</div>`;
+}
+
+/* ---------- inzichten: de drie tabbladen ---------- */
 function viewStats(){
-  const M=model(),g=M.g,today=dk(Date.now());
-  const ds=[];for(let i=statRange;i>=1;i--){const di=dayInfo(addDays(today,-i));if(di.has)ds.push(di)}
-  const cpl=ds.filter(d=>d.total>9*H);
-  const seg=`<div class="seg rng" role="group" aria-label="Periode">${[7,14,30,90].map(n=>`<button data-range="${n}" aria-pressed="${statRange===n}">${n} dagen</button>`).join('')}</div>`;
-  if(ds.length<1)return `<h2>Inzichten</h2>${seg}<div class="card" style="margin-top:12px"><h3>Nog geen volledige dagen</h3><p style="margin:0">Na de eerste volledige dag verschijnen hier grafieken. Na een paar dagen gaat de app ${esc(poss(cfg.name))} eigen patronen herkennen en het advies daarop aanpassen.</p></div>${guideCard()}`;
-  const aT=avg(cpl.map(d=>d.total)),aD=avg(cpl.map(d=>d.day)),aN=avg(cpl.map(d=>d.night));
-  const naps=ds.flatMap(d=>d.napList.filter(n=>n.e).map(n=>n.e-n.s));
-  const nF=d=>d.feeds.filter(f=>f.k!=='vast').length,fdays=ds.filter(d=>nF(d)>=3);
-  const aF=avg(fdays.map(nF));
-  const wakeT=median(ds.map(d=>d.wake).filter(Boolean).map(mod)),bedT=median(ds.map(d=>d.bed).filter(Boolean).map(mod));
-  // vorige periode ter vergelijking
-  const pv=[];for(let i=statRange*2;i>statRange;i--){const di=dayInfo(addDays(today,-i));if(di.has)pv.push(di)}
-  const pc=pv.filter(d=>d.total>9*H),pT=avg(pc.map(d=>d.total)),pD=avg(pc.map(d=>d.day)),pF=avg(pv.filter(d=>nF(d)>=3).map(nF)),pN=avg(pc.map(d=>d.napList.length));
-  const dl=(v,p,f)=>v==null||p==null?'':f(Math.abs(v-p)).replace(/[^1-9]/g,'')===''?'<em class="dl">gelijk aan periode ervoor</em>':`<em class="dl">${v>=p?'↑':'↓'} ${f(Math.abs(v-p))} t.o.v. ervoor</em>`;
-  const kpi=(v,l,c='',d='')=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span>${d}</div>`;
-  const aNp=cpl.length?avg(cpl.map(d=>d.napList.length)):null;
-  let h=`<h2>Inzichten</h2>${todayCard(M)}${analysisCard()}${seg}
-  <div class="kpis k4" style="margin-top:12px">
-   ${kpi(aT?hm(aT):'–','slaap per 24 uur','hl',dl(aT,pT,hm))}${kpi(aD!=null?hm(aD):'–','dagslaap','hl',dl(aD,pD,hm))}
-   ${kpi(aF?aF.toFixed(1).replace('.',','):'–','voedingen per dag','hf',dl(aF,pF,v=>v.toFixed(1).replace('.',',')))}${kpi(aNp!=null?aNp.toFixed(1).replace('.',','):'–','dutjes per dag','',dl(aNp,pN,v=>v.toFixed(1).replace('.',',')))}
-  </div>
-  <p class="note">Gemiddelden over de afgelopen ${statRange} dagen (zonder vandaag)${pv.length?', met het verschil met de ' +statRange+' dagen daarvoor':''}. Meer: ${naps.length?'gem. dutje '+dur(avg(naps))+', ':''}${aN!=null?'nacht '+dur(aN)+', ':''}${wakeT!=null?'wakker ±'+modClock(wakeT)+', ':''}${bedT!=null?'naar bed ±'+modClock(bedT):''}. Dagen met een ontbrekende nacht of minder dan 3 voedingen tellen niet mee.</p>`;
-  h+=allDays(ds);
-  h+=`<h2>Wat opvalt</h2><div class="ins">${insights(M,ds).join('')}</div>`;
-  // sleep per day
-  const maxS=Math.max(17*H,...ds.map(d=>d.total));
-  h+=`<h2>Slaap per dag</h2><div class="card">${colChart(ds.map(d=>({x:shortDay(d.k).split(' ')[0]+' '+shortDay(d.k).split(' ')[1],lab:hm(d.total),title:dayLabel(d.k)+': '+dur(d.total),parts:[{v:d.night,c:'var(--nt)'},{v:d.day,c:'var(--sl)'}]})),maxS,{band:[g.tot[0]*H,g.tot[1]*H]})}
-   <div class="legend"><span><i style="background:var(--nt)"></i>nacht</span><span><i style="background:var(--sl)"></i>overdag</span><span><i style="background:rgba(255,255,255,.15)"></i>richtlijn ${g.tot[0]}–${g.tot[1]} uur</span></div></div>`;
-  // voedingen per dag
-  h+=`<h2>Voedingen per dag</h2><div class="card">${colChart(ds.map(d=>({x:shortDay(d.k).split(' ').slice(0,2).join(' '),lab:nF(d),title:dayLabel(d.k)+': '+nF(d)+' voedingen',parts:[{v:nF(d),c:'var(--fd)'}]})),Math.max(7,...ds.map(nF)),{band:g.feeds.split('–').map(Number)})}
-   <div class="legend"><span><i style="background:var(--fd)"></i>aantal voedingen</span><span><i style="background:rgba(255,255,255,.15)"></i>richtlijn ${g.feeds} per dag</span></div></div>`;
-  // heat strips
-  const slots=96,sc=new Array(slots).fill(0),fc=new Array(24).fill(0);
-  ds.forEach(d=>{for(let s=0;s<slots;s++){const t=d.s0+(s+.5)*15*MIN;if(EV.some(e=>e.t==='sleep'&&e.s<=t&&(e.e??Date.now())>t))sc[s]++}d.feeds.forEach(f=>fc[new Date(f.s).getHours()]++)});
-  const fmax=Math.max(1,...fc);
-  h+=`<h2>Ritme over de dag</h2><div class="card"><h3>Kans dat ${esc(cfg.name)} slaapt</h3>
-   <div class="heat">${sc.map((v,i)=>`<i style="background:color-mix(in srgb,var(--sl) ${Math.round(v/ds.length*100)}%,transparent)" title="${modClock(i*15)}: ${Math.round(v/ds.length*100)}%"></i>`).join('')}</div>
-   <div class="tlx"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
-   <h3 style="margin-top:14px">Wanneer ${esc(cfg.name)} drinkt</h3>
-   <div class="heat">${fc.map((v,i)=>`<i style="background:color-mix(in srgb,var(--fd) ${Math.round(v/fmax*100)}%,transparent)" title="${pad(i)}:00: ${v}×"></i>`).join('')}</div>
-   <div class="tlx"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
-   <p class="note">Hoe feller, hoe vaker op dat tijdstip in de gekozen periode.</p></div>`;
-  // wake windows
-  const scale=Math.max(g.ww[1]+60,240)*MIN;let wwr='';
-  for(let i=0;i<=M.expNaps;i++){const r=M.ww(i),isBed=i>=M.expNaps;const loG=r.g-15*MIN,hiG=r.g+15*MIN;
-    wwr+=`<div class="hbar"><span>${isBed?'Voor bedtijd':'Voor dutje '+(i+1)}</span><span class="tr"><span class="gb" style="left:${(loG/scale*100).toFixed(1)}%;width:${(30*MIN/scale*100).toFixed(1)}%"></span>${r.p!=null?`<span class="pd" style="left:${(r.p/scale*100).toFixed(1)}%"></span>`:''}</span><span class="v">${dur(r.v)}</span></div>`}
-  h+=`<h2>Wakkertijden</h2><div class="card">${wwr}<div class="legend"><span><i style="background:rgba(255,255,255,.15)"></i>richtlijn</span><span><i style="background:var(--sl)"></i>${esc(cfg.name)} (mediaan)</span><span>rechts: huidig advies</span></div>
-   <p class="note">Schaal 0 tot ${dur(scale)}. Het advies schuift van de richtlijn naar ${esc(poss(cfg.name))} eigen tijden naarmate er meer dagen bijkomen (maximaal 80% eigen patroon).</p></div>`;
-  // nap length by index
-  let nl='';const nmax=Math.max(...[0,1,2,3,4].map(i=>median(ds.map(d=>d.napList[i]).filter(n=>n&&n.e).map(n=>n.e-n.s))||0),60*MIN);
-  for(let i=0;i<Math.max(M.expNaps,1);i++){const v=median(ds.map(d=>d.napList[i]).filter(n=>n&&n.e).map(n=>n.e-n.s));nl+=`<div class="hbar"><span>Dutje ${i+1}</span><span class="tr"><i style="width:${v?(v/nmax*100).toFixed(1):0}%"></i></span><span class="v">${v?dur(v):'–'}</span></div>`}
-  h+=`<h2>Lengte per dutje</h2><div class="card">${nl}</div>`;
-  // nachten
-  const nn=ds.filter(d=>d.nightLen>3*H);
-  if(nn.length)h+=`<h2>Nachten</h2><div class="card">${colChart(nn.map(d=>({x:shortDay(d.k).split(' ').slice(0,2).join(' '),lab:hm(d.nightLen),title:'Nacht voor '+dayLabel(d.k)+': '+dur(d.nightLen),parts:[{v:d.nightLen,c:'var(--nt)'}]})),Math.max(13*H,...nn.map(d=>d.nightLen)),{band:[10*H,12*H]})}
-   <div class="legend"><span><i style="background:var(--nt)"></i>van naar bed tot wakker</span><span><i style="background:rgba(255,255,255,.15)"></i>gebruikelijk 10–12 uur</span></div></div>`;
-  // wake & bed times: per dag een balk van wakker tot bed
-  const tw=ds.filter(d=>d.wake||d.bed);
-  if(tw.length){const w0=Math.min(5*60,...tw.filter(d=>d.wake).map(d=>mod(d.wake)-30)),w1=Math.max(21*60,...tw.filter(d=>d.bed).map(d=>mod(d.bed)+30));
-    const X=m=>clamp((m-w0)/(w1-w0)*100,0,100);
-    const ticks=[];for(let m=Math.ceil(w0/180)*180;m<=w1;m+=180)ticks.push(`<span style="left:${X(m).toFixed(1)}%">${pad(m/60)}</span>`);
-    h+=`<h2>Wakker en naar bed</h2><div class="card">
-     <div class="wbh"><span></span><span>wakker</span><span></span><span>bed</span></div>
-     ${tw.slice().reverse().map(d=>{const a=d.wake?mod(d.wake):null,b=d.bed?mod(d.bed):null;return `<div class="wbr"><span class="wd">${esc(shortDay(d.k).split(' ').slice(0,2).join(' '))}</span><span class="wt su">${a!=null?modClock(a):'–'}</span><span class="wtr">${a!=null&&b!=null?`<i style="left:${X(a).toFixed(1)}%;width:${(X(b)-X(a)).toFixed(1)}%"></i>`:''}${a!=null?`<em class="su" style="left:${X(a).toFixed(1)}%"></em>`:''}${b!=null?`<em class="mo" style="left:${X(b).toFixed(1)}%"></em>`:''}</span><span class="wt mo">${b!=null?modClock(b):'–'}</span></div>`}).join('')}
-     <div class="wbr ax"><span></span><span></span><span class="ax2">${ticks.join('')}</span><span></span></div>
-     <p class="note">${wakeT!=null?'Meestal wakker rond <b>'+modClock(wakeT)+'</b>':''}${wakeT!=null&&bedT!=null?' en ':''}${bedT!=null?'naar bed rond <b>'+modClock(bedT)+'</b>':''}. De balk loopt van wakker worden tot naar bed.</p></div>`}
-  h+=learnCard(M);
+  const L=allInfo(),M=model();
+  const tabs=`<div class="itabs"><div class="seg" role="group" aria-label="Inzichten">${[['vandaag','Vandaag'],['patronen','Patronen'],['groei','Groei']].map(([k,n])=>`<button data-ins="${k}" aria-pressed="${insTab===k}">${n}</button>`).join('')}</div></div>`;
+  if(!L.length)return tabs+`<div class="card" style="margin-top:12px"><h3>Nog geen volledige dagen</h3><p style="margin:0">Na de eerste volledige dag verschijnen hier de grafieken.</p></div>${guideCard()}`;
+  return tabs+(insTab==='patronen'?insPatterns(L,M):insTab==='groei'?insGrowth(L):insToday(L,M));
+}
+function insToday(L,M){
+  const today=dk(Date.now()),R=backtest(),P=R.filter(r=>r.k!==today),all=P.flatMap(r=>r.rows.map(x=>Math.abs(x.df)));
+  let h=todayCard(M)+'<h2>Voorspelling tegen werkelijkheid</h2>';
+  if(all.length<4)h+=`<div class="card">${few('De app heeft eerst een paar dagen nodig voordat dit iets zegt.')}</div>`;
+  else{const r=R[R.length-1];
+    h+=`<div class="card"><p class="lead">De app zit bij een dutje gemiddeld <b>${Math.round(avg(all))} minuten</b> naast de echte tijd. <b>${Math.round(share(all,x=>x<=30)*100)}%</b> valt binnen een half uur.</p>
+    <h3>${dayLabel(r.k)}</h3><table class="pvt"><thead><tr><th>Dutje</th><th>voorspeld</th><th>echt</th><th>verschil</th></tr></thead><tbody>${r.rows.map(x=>`<tr><td>${x.i+1}</td><td>${clock(x.at)}</td><td>${clock(x.real)}</td><td>${Math.abs(x.df)<3?'raak':Math.abs(x.df)+' min '+(x.df>0?'later':'eerder')}</td></tr>`).join('')}</tbody></table>
+    <h3 style="margin-top:20px">Minuten ernaast per dag</h3>${colChart(P.map(r=>{const v=avg(r.rows.map(x=>Math.abs(x.df)));return {x:+r.k.slice(8),lab:Math.round(v),title:dayLabel(r.k),parts:[{v,c:'var(--sl)'}]}}),Math.max(60,...P.map(r=>avg(r.rows.map(x=>Math.abs(x.df))))))}
+    <p class="note">Lager is beter. Achteraf nagerekend met het advies van nu en alleen met wat de app op dat moment kon weten.</p></div>`}
+  return h+'<h2>Analyse</h2>'+analysisCard()+learnCard(M)+allDays(L.slice(-30));
+}
+function insPatterns(L,M){
+  const today=dk(Date.now()),from=addDays(today,-statRange),pf=addDays(today,-2*statRange),ds=L.filter(d=>d.k>=from),pv=L.filter(d=>d.k>=pf&&d.k<from),ok=ds.filter(okDay),po=pv.filter(okDay),n=esc(cfg.name);
+  const seg=`<div class="seg rng" role="group" aria-label="Periode" style="margin:10px 0 12px">${[7,14,30,90].map(x=>`<button data-range="${x}" aria-pressed="${statRange===x}">${x} dagen</button>`).join('')}</div>`;
+  if(ok.length<3)return seg+`<div class="card">${few('Te weinig volledige dagen in deze periode. Kies een langere periode.')}</div>`;
+  const N=napsOf(ok),dn=(v,p,f,e)=>v==null||p==null||po.length<4?'':`<em class="dl">${Math.abs(v-p)<e?'gelijk aan ervoor':(v>p?'↑ ':'↓ ')+f(Math.abs(v-p))+' t.o.v. ervoor'}</em>`;
+  const kpi=(v,l,c,d)=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span>${d}</div>`,fd=x=>x.filter(d=>flN(d)>=3).map(flN);
+  const aD=avg(ok.map(d=>d.day)),aN=avg(ok.map(d=>d.napList.length)),aL=avg(N.map(nl)),aF=avg(fd(ds));
+  let h=seg+`<div class="kpis k4">${kpi(dur(aD),'slaap overdag','hl',dn(aD,avg(po.map(d=>d.day)),dur,5*MIN))}${kpi(n1(aN),'dutjes per dag','hl',dn(aN,avg(po.map(d=>d.napList.length)),n1,.1))}${kpi(dur(aL),'gemiddeld dutje','hl',dn(aL,avg(napsOf(po).map(nl)),dur,3*MIN))}${kpi(n1(aF),'flessen per dag','hf',dn(aF,avg(fd(pv)),n1,.1))}</div>
+   <p class="note">Gemiddeld over ${ok.length} volledige dagen. Dagen met een gat in het logboek tellen niet mee.</p>`;
+  h+=`<h2>Dutjesklok</h2><div class="card">${clockCard(ds)}</div>`;
+  // powernap of marathon
+  const K=[['Powernap','korter dan 45 min','#6A5CC0',x=>x<45*MIN],['Gewoon dutje','45 min tot 1u 30m','#A797FF',x=>x>=45*MIN&&x<90*MIN],['Marathon','1u 30m of langer','#DAD3FF',x=>x>=90*MIN]],Ns=napsOf(ds).map(nl);
+  h+=`<h2>Powernap of marathon</h2><div class="card">${stack(K.map(k=>({t:k[0],s:k[1],c:k[2],n:Ns.filter(k[3]).length})),Ns.length)}<p class="note">Van ${dur(Math.min(...Ns))} tot ${dur(Math.max(...Ns))}, over ${Ns.length} dutjes.</p></div>`;
+  // beste dutje
+  const mxN=Math.max(...ok.map(d=>d.napList.length)),B=[];for(let i=0;i<mxN;i++){const v=ok.map(d=>d.napList[i]).filter(Boolean).map(nl);if(v.length>=3)B.push({i,v:avg(v),n:v.length,w:ok.filter(d=>d.napList.length>1&&d.napList.every(z=>nl(z)<=nl(d.napList[i]??{s:0,e:-1}))).length})}
+  const best=B.slice().sort((a,b)=>b.v-a.v)[0],bm=Math.max(...B.map(b=>b.v)),ord=['eerste','tweede','derde','vierde','vijfde'];
+  h+=`<h2>Welk dutje is zijn beste?</h2><div class="card"><p class="lead">Het <b>${ord[best.i]||(best.i+1)+'e'} dutje</b> is gemiddeld het langst. Op ${best.w} van de ${ok.length} dagen was het ook echt het langste van de dag.</p>${B.map(b=>`<div class="hbar"><span>Dutje ${b.i+1}</span><span class="tr"><i style="width:${(b.v/bm*100).toFixed(1)}%;${b===best?'':'background:#6A5CC0'}"></i></span><span class="v">${dur(b.v)}</span></div>`).join('')}</div>`;
+  // voorspelbaarheid
+  const S=shifts(ok,M.expNaps),sc=S.length?avg(S.map(s=>s.dev)):null,PS=shifts(po,M.expNaps),ps=PS.length&&po.length>=5?avg(PS.map(s=>s.dev)):null;
+  if(S.length)h+=`<h2>Voorspelbaarheid</h2><div class="card"><p class="lead">Zijn dutjes beginnen gemiddeld <b>${Math.round(sc)} minuten</b> eerder of later dan normaal.${ps!=null?` In de periode ervoor was dat ${Math.round(ps)}${Math.abs(ps-sc)<4?', dus ongeveer gelijk':ps>sc?', dus hij wordt vaster':', dus hij is losser geworden'}.`:''}</p>${stripCard(S)}<p class="note">Elke stip is een dag, de balk is de middelste helft. Hoe dichter bij elkaar, hoe vaster het ritme.</p></div>`;
+  // kettingreactie
+  const c2=ok.filter(d=>d.napList.length>=2),sh=c2.filter(d=>nl(d.napList[0])<60*MIN),lg=c2.filter(d=>nl(d.napList[0])>=60*MIN),rest=d=>d.day-nl(d.napList[0]);
+  h+=`<h2>Kettingreactie</h2><div class="card">`;
+  if(sh.length<3||lg.length<3)h+=few('Hiervoor zijn minstens drie dagen met een kort en drie met een lang eerste dutje nodig. Kies een langere periode.');
+  else{const m=avg(lg.map(d=>nl(d.napList[0])))-avg(sh.map(d=>nl(d.napList[0]))),e=avg(sh.map(rest))-avg(lg.map(rest)),pc=Math.round(e/m*100);
+    h+=`<p class="lead">Na een kort eerste dutje ${e<5*MIN?'haalt hij die slaap overdag <b>niet in</b>':`haalt hij later op de dag <b>${pc>=100?'alles':dur(e)}</b> in van de ${dur(m)} die hij mist`}.</p>${cmp(`na een kort eerste dutje`,`na een lang eerste dutje`,[['Eerste dutje',dur(avg(sh.map(d=>nl(d.napList[0])))),dur(avg(lg.map(d=>nl(d.napList[0]))))],['Tweede dutje',dur(avg(sh.map(d=>nl(d.napList[1])))),dur(avg(lg.map(d=>nl(d.napList[1]))))],['Dutjes per dag',n1(avg(sh.map(d=>d.napList.length))),n1(avg(lg.map(d=>d.napList.length)))],['Slaap overdag',dur(avg(sh.map(d=>d.day))),dur(avg(lg.map(d=>d.day)))],['Naar bed',modClock(avg(sh.map(d=>mod(d.bed)))),modClock(avg(lg.map(d=>mod(d.bed))))]])}<p class="note">Kort is minder dan een uur. ${sh.length} dagen kort, ${lg.length} dagen lang${Math.min(sh.length,lg.length)<10?', dus nog een voorzichtig beeld':''}.</p>`}
+  h+='</div>';
+  // flesritme
+  const G=feedGaps(ds),FP=periods(L).map(p=>{const g=feedGaps(p.L),v=g.length>=4?avg(g):null;return {x:p.x,sx:p.sx,v,f:v?hm(v):''}});
+  h+=`<h2>Flesritme</h2><div class="card">${G.length<4?few('Nog te weinig flessen in deze periode.'):`<p class="lead">Overdag zit er gemiddeld <b>${dur(avg(G))}</b> tussen twee flessen.</p>${spark(FP,'var(--fd)',340,110,1)}<p class="note">Gemiddelde tijd tussen flessen per ${FP[0]&&/–/.test(FP[0].x)?'week':'maand'}, over alles wat is ingevuld.</p>`}</div>`;
+  // eerst slapen of eerst drinken
+  const Z=ds.filter(d=>flN(d)>=3).flatMap(d=>d.napList.filter(x=>x.e).map(x=>{const F=d.feeds.filter(isFl).map(f=>f.s),b=F.some(f=>x.s-f>=-5*MIN&&x.s-f<=45*MIN),a=F.some(f=>f-x.e>=-5*MIN&&f-x.e<=45*MIN);return {b,a:!b&&a,l:nl(x)}}));
+  h+=`<h2>Eerst slapen of eerst drinken?</h2><div class="card">`;
+  if(Z.length<8)h+=few('Nog te weinig dagen met minstens drie flessen in deze periode.');
+  else{const rm=v=>v==null?v:Math.round(v/MIN)*MIN,zb=Z.filter(z=>z.b),za=Z.filter(z=>z.a),zn=Z.filter(z=>!z.b),x=rm(avg(zb.map(z=>z.l))),y=rm(avg(zn.map(z=>z.l))),df=x!=null&&y!=null?x-y:null;
+    h+=stack([{t:'Eerst drinken',s:'fles in de 45 min voor het dutje',c:'#7FD8C4',n:zb.length},{t:'Eerst slapen',s:'fles binnen 45 min na het dutje',c:'#A797FF',n:za.length},{t:'Los van elkaar',s:'geen fles in de buurt',c:'#4d5178',n:Z.length-zb.length-za.length}],Z.length);
+    if(zb.length>=4&&zn.length>=4)h+=`<p class="lead" style="margin:14px 0 0">Met een volle buik slaapt hij <b>${Math.abs(df)<8*MIN?'ongeveer even lang':dur(Math.abs(df))+(df>0?' langer':' korter')}</b>: ${dur(x)} tegen ${dur(y)} zonder fles vooraf.</p>`;
+    h+=`<p class="note">Over ${Z.length} dutjes op dagen met minstens drie flessen, ${zb.length} daarvan met een fles vooraf.</p>`}
+  h+='</div>';
+  // weekend
+  const we=d=>[0,6].includes(new Date(d.s0).getDay()),A=ok.filter(d=>!we(d)),W=ok.filter(we);
+  h+=`<h2>Weekend tegen doordeweeks</h2><div class="card">${W.length<3||A.length<3?few('Hiervoor zijn minstens drie weekenddagen nodig. Kies een langere periode.'):cmp('doordeweeks','weekend',[['Eerste dutje',modClock(avg(A.map(d=>mod(d.napList[0].s)))),modClock(avg(W.map(d=>mod(d.napList[0].s))))],['Slaap overdag',dur(avg(A.map(d=>d.day))),dur(avg(W.map(d=>d.day)))],['Dutjes',n1(avg(A.map(d=>d.napList.length))),n1(avg(W.map(d=>d.napList.length)))],['Lengte per dutje',dur(avg(napsOf(A).map(nl))),dur(avg(napsOf(W).map(nl)))],['Flessen',n1(avg(fd(A))),n1(avg(fd(W)))]])+`<p class="note">${A.length} doordeweekse dagen en ${W.length} weekenddagen.${W.length<8?' Dat zijn er nog weinig: een enkele rare dag telt hier zwaar mee.':''}</p>`}</div>`;
+  // wakkertijden
+  const g=M.g,scale=MNs(Math.max(g.ww[1]+60,240));let w='';
+  for(let i=0;i<=M.expNaps;i++){const r=M.ww(i),X=v=>(v/scale*100).toFixed(1);w+=`<div class="hbar"><span>${i>=M.expNaps?'Voor bedtijd':'Voor dutje '+(i+1)}</span><span class="tr"><span class="gb" style="left:${X(r.g-15*MIN)}%;width:${X(30*MIN)}%"></span>${r.p!=null?`<span class="pd" style="left:${X(r.p)}%"></span>`:''}</span><span class="v">${dur(r.v)}</span></div>`}
+  h+=`<h2>Wakkertijden</h2><div class="card">${w}<div class="legend"><span><i style="background:rgba(255,255,255,.2)"></i>richtlijn</span><span><i style="background:var(--sl)"></i>${n}</span><span>rechts: advies nu</span></div></div>`;
+  h+=`<h2>Slaap overdag per dag</h2><div class="card">${colChart(ds.map(d=>({x:+d.k.slice(8),lab:hm(d.day),title:dayLabel(d.k)+': '+dur(d.day),parts:[{v:d.day,c:'var(--sl)'}]})),Math.max(5*H,...ds.map(d=>d.day)),{band:[g.day[0]*H,g.day[1]*H]})}<div class="legend"><span><i style="background:rgba(255,255,255,.2)"></i>richtlijn ${String(g.day[0]).replace('.',',')} tot ${String(g.day[1]).replace('.',',')} uur</span></div></div>`;
+  h+=`<h2>Flessen per dag</h2><div class="card">${colChart(ds.map(d=>({x:+d.k.slice(8),lab:flN(d),title:dayLabel(d.k)+': '+flN(d),parts:[{v:flN(d),c:'var(--fd)'}]})),Math.max(7,...ds.map(flN)))}</div>`;
+  return h+guideCard();
+}
+function insGrowth(L){
+  const ok=L.filter(okDay),td=dayInfo(dk(Date.now())),A=td.has?[...L,td]:L,N=napsOf(A),F=A.reduce((a,d)=>a+flN(d),0),hrs=N.reduce((a,n)=>a+nl(n),0)/H,n=esc(cfg.name);
+  let h=`<h2 style="margin-top:14px">De teller</h2><div class="card"><div class="cnt"><div><b>${N.length}</b><span>dutjes</span></div><div><b>${Math.round(hrs)}</b><span>uur overdag</span></div><div><b>${F}</b><span>flessen</span></div></div><p class="note" style="text-align:center">Sinds ${kd(A[0].k)}. Dat is ${n1(hrs/24)} etmaal aan dutjes.</p></div>`;
+  h+=`<h2>Slaapkaart</h2><div class="card">${sleepMap(L)}</div>`;
+  // zo verandert hij
+  const P=periods(ok),un=P[0]&&/–/.test(P[0].x)?'week':'maand';
+  const tr=(t,f,fm,eps)=>{const V=P.map(p=>{const v=f(p.L);return {x:p.x,sx:p.sx,v,f:v==null?'':fm(v)}}),q=V.filter(p=>p.v!=null);if(!q.length)return '';const a=q[0],z=q[q.length-1],d=z.v-a.v;
+    return `<div class="card"><span class="t">${t}</span><b class="v">${fm(z.v)}</b><span class="d">${q.length<2?'nu':Math.abs(d)<eps?'gelijk sinds '+a.sx:(d>0?'↑ ':'↓ ')+fm(Math.abs(d))+' sinds '+a.sx}</span>${spark(V,'var(--sl)')}</div>`};
+  h+=`<h2>Zo verandert hij</h2>`+(P.length?`<div class="sm2">${tr('Wakker tussen twee dutjes',x=>avg(x.flatMap(d=>d.ww.map(w=>w.ms))),dur,4*MIN)}${tr('Dutjes per dag',x=>avg(x.map(d=>d.napList.length)),n1,.1)}${tr('Slaap overdag',x=>avg(x.map(d=>d.day)),dur,5*MIN)}${tr('Lengte van een dutje',x=>avg(napsOf(x).map(nl)),dur,3*MIN)}</div><p class="note">${P.length<2?'Vanaf de tweede week verschijnt hier een lijn.':`Gemiddelde per ${un}.${un==='week'?' Zodra er een kwartaal in staat, wordt dit per maand.':''}`}</p>`:`<div class="card">${few('Nog te weinig volledige dagen.')}</div>`);
+  // overgang naar minder dutjes
+  const l14=ok.slice(-14),cur=l14.length>=5?Math.round(median(l14.map(d=>d.napList.length))):null,TR={4:[3,4,5.5,120],3:[2,6.5,8,165],2:[1,13,18,270]}[cur];
+  if(TR){const [to,a0,a1,wt]=TR,am=ageM(dk(Date.now())),sF=share(l14,d=>d.napList.length<=to),ww=avg(l14.flatMap(d=>d.ww.map(w=>w.ms))),X=l14.filter(d=>d.napList.length>=cur).map(d=>d.napList[cur-1]),sL=share(X,x=>nl(x)<35*MIN||mod(x.s)>=16.5*60),r=v=>String(v).replace('.',',');
+    const q=[['Leeftijd',n1(am)+' maanden',`meestal tussen ${r(a0)} en ${r(a1)} maanden`,clamp((am-(a0-2))/2,0,1)],[`Dagen met ${to} dutje${to>1?'s':''}`,Math.round(sF*l14.length)+' van '+l14.length,'telt vol vanaf de helft van de dagen',clamp(sF/.5,0,1)],['Wakker tussen dutjes',dur(ww),`voor ${to} dutje${to>1?'s':''} is ongeveer ${dur(wt*MIN)} nodig`,clamp((ww/MIN-(wt-60))/60,0,1)],[`Dutje ${cur} kort of laat`,Math.round(sL*X.length)+' van '+X.length,'korter dan 35 min of na 16:30 begonnen',clamp(sL/.5,0,1)]],p=Math.round(avg(q.map(x=>x[3]))*100);
+    h+=`<h2>Van ${cur} naar ${to} dutje${to>1?'s':''}</h2><div class="card"><div class="mtr"><b>${p<50?'Nog niet':p<70?'Het begint':p<85?'Hij is er bijna':'Waarschijnlijk klaar'}</b><span>${p}%</span></div><div class="mbar"><i style="width:${p}%"></i></div><p class="note" style="margin:6px 0 12px">Hoeveel tekens er zijn, over de laatste ${l14.length} volledige dagen.</p>${q.map(x=>`<div class="sig"><p><span>${x[0]}</span><em>${x[1]}</em></p><small>${x[2]}</small><div class="mbar"><i style="width:${Math.round(x[3]*100)}%"></i></div></div>`).join('')}<p class="note">Dit is een vuistregel. Is hij moe, dan wint moe.</p></div>`}
+  // toen en nu
+  const m=Math.min(7,Math.floor(ok.length/2));
+  h+=`<h2>Toen en nu</h2><div class="card">`;
+  if(m<3)h+=few('Vanaf een week aan volledige dagen kun je hier vergelijken.');
+  else{const a=ok.slice(0,m),b=ok.slice(-m),v=(f,g)=>[g(f(a)),g(f(b))],X=t=>2+(t-360)/840*336,D1=a[0],D2=b[b.length-1];
+    h+=`<div class="strip"><svg viewBox="0 0 340 86">${[D1,D2].map((d,i)=>`<text x="2" y="${10+i*38}">${kd(d.k)}</text><rect x="2" y="${15+i*38}" width="336" height="14" rx="3" fill="rgba(255,255,255,.05)"/>${dayStrip(d,15+i*38,14,X,360,1200)}`).join('')}${[6,9,12,15,18,20].map(t=>`<text x="${X(t*60)}" y="82" text-anchor="${t===6?'start':t===20?'end':'middle'}">${pad(t)}</text>`).join('')}</svg></div><div style="height:16px"></div>`
+    +cmp(kr(a[0].k,a[m-1].k),kr(b[0].k,b[m-1].k),[['Eerste dutje',...v(x=>avg(x.map(d=>mod(d.napList[0].s))),modClock)],['Wakker tussen dutjes',...v(x=>avg(x.flatMap(d=>d.ww.map(w=>w.ms))),dur)],['Slaap overdag',...v(x=>avg(x.map(d=>d.day)),dur)],['Dutjes per dag',...v(x=>avg(x.map(d=>d.napList.length)),n1)],['Langste dutje',...v(x=>Math.max(...napsOf(x).map(nl)),dur)]])}
+  h+='</div>';
+  // records
+  const top=(X,f)=>X.reduce((b,x)=>b==null||f(x)>f(b)?x:b,null),R=[],ad=(l,v,k)=>R.push(`<div class="rec"><span>${l}</span><b>${v}</b><em>${shortDay(k)}</em></div>`);
+  const nn=napsOf(L),lx=top(nn,nl),sx=top(nn,x=>-nl(x)),dx=top(ok,d=>d.day),wx=top(ok.flatMap(d=>d.ww.map(w=>({k:d.k,ms:w.ms}))),x=>x.ms),fx=top(L,flN),mx=top(ok,d=>d.napList.length);
+  if(lx)ad('Langste dutje',dur(nl(lx)),dk(lx.s));if(sx)ad('Kortste dutje',dur(nl(sx)),dk(sx.s));if(dx)ad('Meeste slaap overdag',dur(dx.day),dx.k);if(wx)ad('Langst wakker',dur(wx.ms),wx.k);if(mx)ad('Meeste dutjes',mx.napList.length,mx.k);if(fx&&flN(fx))ad('Meeste flessen',flN(fx),fx.k);
+  if(R.length)h+=`<h2>Records</h2><div class="recs">${R.join('')}</div>`;
+  // maandkaart
+  const ms=[...new Set(A.map(d=>d.k.slice(0,7)))].sort();if(!ms.includes(mcMonth))mcMonth=ms[ms.length-1];const mi=ms.indexOf(mcMonth);
+  h+=`<h2>Maandkaart</h2><div class="card mcard"><div class="mcn"><button class="ib" data-mc="${ms[mi-1]||''}" ${mi?'':'disabled'} aria-label="Vorige maand">‹</button><b>${MNL[+mcMonth.slice(5)-1]} ${mcMonth.slice(0,4)}</b><button class="ib" data-mc="${ms[mi+1]||''}" ${mi<ms.length-1?'':'disabled'} aria-label="Volgende maand">›</button></div><canvas id="mc" width="1080" height="1350" role="img" aria-label="Maandkaart van ${n}"></canvas><button class="btn p" data-act="mcshare">Bewaar of deel</button></div>`;
   return h;
+}
+async function drawMonth(){
+  if(!$('#mc'))return;
+  try{await Promise.race([Promise.all(['800 60px Manrope','600 30px Manrope'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+  const cv=$('#mc');if(!cv||!mcMonth)return;
+  const x=cv.getContext('2d'),W=1080,HH=1350,td=dayInfo(dk(Date.now())),L=[...allInfo(),...(td.has?[td]:[])].filter(d=>d.k.startsWith(mcMonth)),N=napsOf(L),Q=density(L.filter(d=>d.napList.length));
+  const T=(s,X,Y,z,w,c,al='center')=>{x.font=`${w} ${z}px Manrope,system-ui,sans-serif`;x.fillStyle=c;x.textAlign=al;x.fillText(s,X,Y)};
+  const g=x.createLinearGradient(0,0,0,HH);[[0,'#33264d'],[.3,'#1f1c42'],[.55,'#181839'],[.85,'#1b3853'],[1,'#235069']].forEach(s=>g.addColorStop(...s));x.fillStyle=g;x.fillRect(0,0,W,HH);
+  let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<110;i++){x.fillStyle=`rgba(255,255,255,${(.12+rn()*.45).toFixed(2)})`;const a=rn()*W,b=rn()*HH*.8,z=.8+rn()*1.8;if(Math.hypot(a-W/2,b-672)<395||(b<235&&Math.abs(a-W/2)<330))continue;x.beginPath();x.arc(a,b,z,0,7);x.fill()}
+  const last=L[L.length-1].k,mo=Math.floor(ageM(addDays(last,1))+.02);
+  T(cfg.name||'Baby',W/2,150,104,800,'#EEF0F8');T(`${MNL[+mcMonth.slice(5)-1]} ${mcMonth.slice(0,4)}${mo>0?`, ${mo} maand${mo===1?'':'en'} oud`:''}`,W/2,212,36,600,'#B4BAD3');
+  const cx=W/2,cy=672,r0=182,r1=318,mf=Math.max(1,...Q.f),pt=(m,r)=>{const a=(m/1440*360+180)*Math.PI/180;return [cx+r*Math.sin(a),cy-r*Math.cos(a)]};
+  x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.14)';x.beginPath();x.arc(cx,cy,r0,0,7);x.stroke();
+  Q.p.forEach((p,i)=>{if(!p)return;const R=r0+8+p/(Q.peak||1)*(r1-r0-14);x.globalAlpha=.35+.65*p/(Q.peak||1);x.fillStyle='#A797FF';x.beginPath();[[.8,r0+8],[.8,R],[14.2,R],[14.2,r0+8]].forEach(([o,r],j)=>{const q=pt(i*15+o,r);j?x.lineTo(...q):x.moveTo(...q)});x.closePath();x.fill()});x.globalAlpha=1;
+  Q.f.forEach((v,h)=>{if(!v)return;const q=pt(h*60+30,350);x.fillStyle='#7FD8C4';x.beginPath();x.arc(...q,5+14*Math.sqrt(v/mf),0,7);x.fill()});
+  [[0,'00'],[6,'06'],[12,'12'],[18,'18']].forEach(([h,t])=>{const q=pt(h*60,404);T(t,q[0],q[1]+9,26,600,'#9AA2BF')});
+  T(String(N.length),cx,cy+32,150,800,'#EEF0F8');T(N.length===1?'dutje':'dutjes',cx,cy+88,36,600,'#B4BAD3');
+  const S=[[Math.round(N.reduce((a,n)=>a+nl(n),0)/H)+' uur','overdag geslapen','#C5BAFF'],[N.length?dur(Math.max(...N.map(nl))):'–','langste dutje','#C5BAFF'],[String(L.reduce((a,d)=>a+flN(d),0)),'flessen','#7FD8C4']];
+  S.forEach((s,i)=>{const X=W/2+(i-1)*330;T(s[0],X,1190,62,800,s[2]);T(s[1],X,1238,30,600,'#B4BAD3');if(i){x.fillStyle='rgba(255,255,255,.14)';x.fillRect(X-165,1134,2,110)}});
+  T(L.length<27?`${L.length} dagen bijgehouden`:'Een hele maand bijgehouden',W/2,1310,26,600,'rgba(238,240,248,.55)');
+}
+function shareMonth(){
+  const cv=$('#mc');if(!cv)return;const nm=`${(cfg.name||'baby').toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${mcMonth}.png`,b=atob(cv.toDataURL('image/png').split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  const f=new File([u],nm,{type:'image/png'}),dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nm;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Maandkaart bewaard')};
+  if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e?.name!=='AbortError')dl()});else dl();
 }
 function learnCard(M){
   const n=i=>(i>=M.expNaps?M.bedW:(M.byIdx[i]||[])).length;
@@ -974,8 +1162,7 @@ function analysisCard(){
    ${L(a.voorstellen).length?`<h2>Voorstellen</h2><div class="card"><ol class="pln">${L(a.voorstellen).map(p=>`<li><b>${esc(p.titel||'')}</b><span>${esc(p.tekst||'')}</span></li>`).join('')}</ol></div>`:''}
    ${L(a.schema).length?`<h2>Zo kan een dag eruitzien</h2><div class="card"><dl class="sch">${L(a.schema).map(p=>`<dt>${esc(p.tijd||'')}</dt><dd>${esc(p.wat||'')}</dd>`).join('')}</dl></div>`:''}
    ${a.punten.length?`<h2>Waar dat op gebaseerd is</h2><div class="card">${a.punten.map(p=>`<div class="apt"><b>${esc(p.titel||'')}</b><span>${esc(p.tekst||'')}</span></div>`).join('')}</div>`:''}
-   <p class="note">${a.let_op?esc(a.let_op)+' ':''}Analyse van ${esc(when)}${a.days?' over '+a.days+' dagen':''}. Vraag Claude in de Claude-app om een nieuwe.</p>
-   <h2>De cijfers</h2>`;
+   <p class="note">${a.let_op?esc(a.let_op)+' ':''}Analyse van ${esc(when)}${a.days?' over '+a.days+' dagen':''}. Vraag Claude in de Claude-app om een nieuwe.</p>`;
 }
 // Analyse van Claude opslaan via Gegevens importeren: {"analyse":{samenvatting,voorstellen,schema,punten,let_op}}
 function saveAnalysis(j){
@@ -995,7 +1182,7 @@ function todayCard(M){
     if(h.length>=3){const tt=d.nightLen+d.napList.reduce((a,n)=>a+(n.e?n.e-n.s:0),0),df=Math.round((tt-median(h))/MIN);L.push(['Nacht en dag samen',`<b>${dur(tt)}</b>, ${Math.abs(df)<20?'normaal voor dit moment':dur(Math.abs(df)*MIN)+(df<0?' minder':' meer')+' dan normaal'}`])}}
   if(nF)L.push(['Voedingen',`<b>${nF}×</b>, laatste om ${clock(d.feeds[d.feeds.length-1].s)}`]);
   if(A.state==='awake')L.push([A.isBed?'Naar bed':A.extra?'Extra dutje':'Volgend dutje',`rond <b>${clock(A.at)}</b>, dan is hij ${dur(A.at-A.since)} wakker`]);
-  return `<h2 style="margin-top:8px">Vandaag</h2><div class="card"><table class="gr"><tbody>${L.map(l=>`<tr><th>${l[0]}</th><td>${l[1]}</td></tr>`).join('')}</tbody></table></div><h2>Analyse</h2>`;
+  return `<h2 style="margin-top:14px">Zo gaat het vandaag</h2><div class="card"><table class="gr"><tbody>${L.map(l=>`<tr><th>${l[0]}</th><td>${l[1]}</td></tr>`).join('')}</tbody></table></div>`;
 }
 let adOpen=false;
 function allDays(ds){
@@ -1042,20 +1229,6 @@ Antwoord alleen met JSON in deze vorm: {"samenvatting":"2 zinnen","punten":[{"ti
   }catch(e){toast(e?.code==='rate_limited'?'Even te druk, probeer het zo opnieuw':e?.code==='not_granted'?'Analyse is niet toegestaan in deze weergave':'Analyse mislukt, probeer opnieuw')}
   analysisBusy=false;render();
 }
-function insights(M,ds){
-  const out=[],n=esc(cfg.name);
-  if(M.learnDays<3)out.push(`<div>Nog ${3-M.learnDays} dag${3-M.learnDays===1?'':'en'} met gegevens nodig voordat de app ${esc(poss(cfg.name))} eigen ritme gaat meewegen. Tot die tijd volgt het advies de richtlijn voor ${esc(M.g.name)}.</div>`);
-  if(M.learnDays>=4)out.push(`<div>${n} doet meestal <b>${M.expNaps} dutje${M.expNaps===1?'':'s'}</b> per dag (richtlijn ${M.g.napR}). Het advies rekent daarmee.</div>`);
-  const r0=M.ww(0);if(r0.p!=null){const d=Math.round((r0.p-r0.g)/MIN);out.push(`<div>Eerste wakkertijd: ${n} zit op <b>${dur(r0.p)}</b>, ${Math.abs(d)<10?'precies volgens':d>0?Math.abs(d)+' min langer dan':Math.abs(d)+' min korter dan'} de richtlijn.</div>`)}
-  if(M.wakeClock!=null&&M.bedClock!=null)out.push(`<div>Ritme: meestal wakker rond <b>${modClock(M.wakeClock)}</b> en naar bed rond <b>${modClock(M.bedClock)}</b>.</div>`);
-  if(M.nightLen)out.push(`<div>Een nacht duurt bij ${n} meestal <b>${dur(M.nightLen)}</b> (inclusief korte wakkere momenten als die niet apart zijn genoteerd).</div>`);
-  if(M.ivN>=5)out.push(`<div class="f">${n} drinkt overdag ongeveer <b>elke ${dur(M.fiP)}</b>. Richtlijn: elke ${M.g.feed[0]}–${M.g.feed[1]} uur. Het voedingsadvies gebruikt nu ${dur(M.fi)}.</div>`);
-  // trend
-  const today=dk(Date.now()),a=[],b=[];for(let i=1;i<=14;i++){const di=dayInfo(addDays(today,-i));if(di.total>9*H)(i<=7?a:b).push(di.total)}
-  if(a.length>=4&&b.length>=4){const d=Math.round((avg(a)-avg(b))/MIN);if(Math.abs(d)>=15)out.push(`<div>Afgelopen week sliep ${n} gemiddeld <b>${Math.abs(d)} min ${d>0?'meer':'minder'}</b> per dag dan de week ervoor.</div>`)}
-  const cpl=ds.filter(d=>d.nightLen>3*H);if(cpl.length>=5){const bn=cpl.slice().sort((x,y)=>y.nightLen-x.nightLen)[0];out.push(`<div>Langste nacht in deze periode: <b>${dur(bn.nightLen)}</b>, de nacht voor ${dayLabel(bn.k).toLowerCase()}.</div>`)}
-  return out.length?out:[`<div>Blijf dutjes en voedingen noteren; inzichten verschijnen vanzelf.</div>`];
-}
 function guideCard(){
   const g=guide(),tgt=mlTarget();
   return `<h2>Richtlijn voor ${esc(g.name)}</h2><div class="card">
@@ -1099,6 +1272,7 @@ function render(){
   v.innerHTML=tab==='geschiedenis'?viewHistory():tab==='statistieken'?viewStats():tab==='profiel'?viewProfile():viewHome();
   document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',false)||(a.dataset.tab===tab&&a.setAttribute('aria-current','page')));
   scrollTo(0,y);
+  if(tab==='statistieken'&&insTab==='groei')drawMonth();
 }
 function tick(){
   const now=Date.now();
@@ -1477,6 +1651,8 @@ document.addEventListener('click',ev=>{
   if(t.dataset.hm){homeNight=t.dataset.hm==='nacht';render();return}
   if(t.dataset.dial){dialMode=t.dataset.dial;render();return}
   if(t.dataset.range){statRange=+t.dataset.range;render();return}
+  if(t.dataset.ins){insTab=t.dataset.ins;render();scrollTo(0,0);return}
+  if(t.dataset.mc){mcMonth=t.dataset.mc;render();return}
   if(t.dataset.delgrowth){const [d,kg,cm]=t.dataset.delgrowth.split('|');cfg.growth=(cfg.growth||[]).filter(g=>!(g.date===d&&String(g.kg)===kg&&String(g.cm)===cm));saveCfg();return}
   if(t.dataset.say){say(t.dataset.say);return}
   if(t.dataset.undo){const m=talk[+t.dataset.undo];if(m?.undo){m.undo();m.undo=null;m.undone=1;drawTalk()}return}
@@ -1523,6 +1699,8 @@ document.addEventListener('click',ev=>{
     case 'del':{const e=EV.find(x=>x.id===sheetState?.id);if(e){if(t.dataset.sure){delEv(e);closeSheet();toast('Verwijderd')}else{t.dataset.sure=1;t.textContent='Zeker weten?'}}break}
     case 'save-profile':{const nm=$('#pName').value.trim().slice(0,40),b=$('#pBirth').value;if(nm)cfg.name=nm;if(/^\d{4}-\d\d-\d\d$/.test(b))cfg.birth=b;saveCfg();toast('Profiel opgeslagen');break}
     case 'add-growth':{const kg=parseFloat(String($('#gKg').value).replace(',','.')),cm=parseFloat(String($('#gCm').value).replace(',','.')),d=$('#gDate').value;if(!(kg>0)&&!(cm>0)){toast('Vul gewicht of lengte in');return}cfg.growth=[...(cfg.growth||[]),{date:d||dk(now),kg:kg>0?kg:null,cm:cm>0?cm:null}];saveCfg();toast('Meting opgeslagen');break}
+    case 'mapall':mapAll=!mapAll;render();break;
+    case 'mcshare':shareMonth();break;
     case 'ad':adOpen=!adOpen;render();break;
     case 'link':{const v=$('#pLink').value.trim(),m=v.match(/[?&]g=([A-Za-z0-9]{20,64})(?![A-Za-z0-9])/)||v.match(/^([A-Za-z0-9]{20,64})$/);if(!m){toast('Dit is geen geldige gezinslink');break}try{localStorage.setItem('sammy-g',m[1]);localStorage.setItem('sammy-ext','1');location.reload()}catch(e){toast('Verbinden lukt niet in deze browser')}break}
     case 'copy-link':{const c=famCode();navigator.clipboard?.writeText(location.origin+location.pathname+'?g='+c).then(()=>toast('Link gekopieerd'),()=>toast('Kopiëren lukte niet'));break}
