@@ -448,7 +448,7 @@ function ageText(){
   return m+' maand'+(m===1?'':'en')+(w?' en '+w+' '+(w===1?'week':'weken'):'');
 }
 const guide=()=>{const a=ageDays();return GL.find(g=>a<g.max)||GL[3]};
-const isNight=e=>{if(e.t!=='sleep')return false;if(e.nt===true||e.nt===false)return e.nt;const h=mod(e.s)/60;return h>=18.5||h<5};
+const isNight=e=>{if(e.t!=='sleep')return false;if(e.nt===true||e.nt===false)return e.nt;const h=mod(e.s)/60;return h>=18.5||h<5||(h>=15&&e.e!=null&&e.e-e.s>=6*H)};
 const latestGrowth=()=>[...(cfg.growth||[])].filter(g=>g&&g.date).sort((a,b)=>a.date<b.date?-1:1).reduce((o,g)=>({kg:+g.kg||o.kg,cm:+g.cm||o.cm,date:g.date}),{kg:null,cm:null,date:null});
 
 function dayInfo(k){
@@ -1283,7 +1283,7 @@ function talkApply(o,now){
   const hit=EV.find(x=>x.t==='sleep'&&x.s<(e??now+1)&&(x.e??now+1)>s);
   if(hit)return {err:hit.e==null?`Er loopt al een slaap sinds ${talkWhen(hit.s)}. Zeg eerst "wakker".`:`Er staat al een slaap van ${talkWhen(hit.s)} tot ${clock(hit.e)}. Die kun je aanpassen bij Dagen.`};
   if(e==null&&EV.some(x=>x.t==='wake'&&x.s>s))return {err:'Daarna werd hij alweer wakker. Hoe laat stopte de slaap? Zeg bijvoorbeeld "dutje van 13:00 tot 14:15".'};
-  const A=sleepAdvice(),auto=isNight({t:'sleep',s});
+  const A=sleepAdvice(),auto=isNight({t:'sleep',s,e});
   const night=o.bed?mod(s)>=17*60||mod(s)<5*60:o.nap?false:(auto||(e==null&&A.state==='awake'&&A.isBed));
   const u=add({t:'sleep',s,e,nt:night===auto?null:night});
   return {txt:e==null?`${night?'Naar bed':'Dutje gestart'} om <b>${talkWhen(s)}</b>`:`${night?'Nachtslaap':'Dutje'} van <b>${talkWhen(s)}</b> tot <b>${clock(e)}</b>, ${dur(e-s)}`,undo:u};
@@ -1350,7 +1350,8 @@ function drawSheet(){
     h+=`<label class="fld"><span>Notitie (optioneel)</span><input data-f="n" value="${esc(s.n||'')}" placeholder="${s.k==='vast'?'bijv. wortelhapje, 4 lepels':'bijv. spuugde een beetje'}"></label>`;
   }else if(s.kind==='sleep'){
     const showEnd=!s.nt||!!s.e;
-    h=`<h3 id="shT" tabindex="-1">${s.nt?'Naar bed':isEdit?'Dutje aanpassen':'Dutje toevoegen'}</h3>
+    h=`<h3 id="shT" tabindex="-1">${isEdit?(s.nt?'Nachtslaap aanpassen':'Dutje aanpassen'):s.nt?'Naar bed':'Dutje toevoegen'}</h3>
+     ${isEdit?`<div class="seg" role="group" aria-label="Soort slaap"><button data-nt="0" aria-pressed="${!s.nt}">Dutje</button><button data-nt="1" aria-pressed="${!!s.nt}">Nachtslaap</button></div>`:''}
      ${showEnd?`<div class="row2"><div>${tp('s','In slaap',s)}
        <div class="quick" style="justify-content:center"><button data-shift="-5" data-tgt="s">−5</button><button data-shift="-15" data-tgt="s">−15</button><button data-shift="5" data-tgt="s">+5</button></div></div>
       <div>${tp('e',s.nt?'Wakker (ochtend)':s.e?'Wakker':'Wakker (slaapt nog)',s,s.s?s.s.split('T')[0]:null)}
@@ -1407,14 +1408,14 @@ function replaceDays(D){
   const at=(k,t)=>{const v=fromIn(k+'T'+t);if(!/^\d{4}-\d\d-\d\d$/.test(k)||!/^\d\d:\d\d$/.test(t)||!v)throw new Error('tijd');return v};
   for(const k of keys){const x=D[k],w=at(k,x.w),nk=addDays(k,1);
     nw.push({id:'i'+k+'w',t:'wake',s:w});
-    (x.d||[]).forEach((r,i)=>{const [a,b]=r.split('-');nw.push({id:'i'+k+'d'+i,t:'sleep',s:at(k,a),e:at(k,b)})});
+    (x.d||[]).forEach((r,i)=>{const [a,b]=r.split('-');nw.push({id:'i'+k+'d'+i,t:'sleep',s:at(k,a),e:at(k,b),nt:false})});
     const have=old.filter(e=>e._day===k&&e.t==='feed'),used=new Set();
     (x.f||[]).forEach((r,i)=>{const [t,ml]=r.split('/'),s=at(k,t);
       const m=have.filter(e=>!used.has(e.id)&&Math.abs(e.s-s)<=20*MIN).sort((a,b)=>Math.abs(a.s-s)-Math.abs(b.s-s))[0];if(m)used.add(m.id);
       nw.push({id:'i'+k+'f'+i,t:'feed',s,k:m?.k||'fles',ml:+ml||m?.ml||null,mn:m?.mn||null,n:m?.n||''})});
     have.forEach(e=>{if(!used.has(e.id)&&e.s<w)keep.add(e.id)});
     if(x.b){const s=at(k,x.b),prev=old.find(e=>e._day===k&&e.t==='sleep'&&e.s>=dayStart(k)+18*H),wk=D[nk]?at(nk,D[nk].w):(old.find(e=>e.t==='wake'&&e._day===nk)?.s??prev?.e);
-      if(wk>s)nw.push({id:'i'+k+'b',t:'sleep',s,e:wk});else if(prev)keep.add(prev.id)}
+      if(wk>s)nw.push({id:'i'+k+'b',t:'sleep',s,e:wk,nt:true});else if(prev)keep.add(prev.id)}
   }
   const ids=new Set(nw.map(e=>e.id));let weg=0;
   for(const e of old)if(D[e._day]&&!keep.has(e.id)&&!ids.has(e.id)){const v={t:e.t,s:e.s,e:e.e??null,d:1,u:Date.now()};setLocal(e._day,e.id,v);writeRemote(e._day,e.id,v);weg++}
@@ -1448,7 +1449,7 @@ function saveSheet(){
       }else if(EV.some(e=>e.t==='sleep'&&e.e==null&&e.id!==ev.id)){toast('Er loopt al een slaap. Stop die eerst.');return}
     }
     const en2=s.e?fixEnd(st,fromIn(s.e)):null;
-    ev.e=en2;ev.n=s.n;const autoN=isNight({t:'sleep',s:st});ev.nt=s.nt===autoN?null:!!s.nt}
+    ev.e=en2;ev.n=s.n;const autoN=isNight({t:'sleep',s:st,e:en2});ev.nt=s.nt===autoN?null:!!s.nt}
   if(s.kind==='wake'&&!s.id){const run=EV.find(e=>e.t==='sleep'&&e.e==null&&e.s<st)||EV.find(e=>e.t==='sleep'&&e.ae&&e.s<st&&st-e.s<16*H);if(run)putEv({...run,e:st,ae:null})}
   putEv(ev);closeSheet();if(!ev.ae)toast('Opgeslagen');
 }
